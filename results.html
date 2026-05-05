@@ -385,6 +385,9 @@
 
 <script>
 const API_BASE = 'http://localhost:8000';
+const col     = document.getElementById('results-col');
+const sidebar = document.getElementById('sidebar');
+const mainEl  = document.querySelector('.main');
 
 // ── Star background (same as index.html) ─────────────────────────────────
 const canvas = document.getElementById('c');
@@ -456,6 +459,7 @@ requestAnimationFrame(frame);
 
 // ── Tab switching ─────────────────────────────────────────────────────────
 let currentTab = 'all';
+const DIM_TABS = new Set(['videos', 'research', 'maps']);
 
 function initTabs() {
   const p = getParam('tab') || 'all';
@@ -463,13 +467,13 @@ function initTabs() {
   document.querySelectorAll('.tab').forEach(tab => {
     const name = tab.textContent.trim().toLowerCase();
     tab.classList.toggle('active', name === p);
-    if (['videos', 'research', 'maps'].includes(name)) tab.classList.add('dim');
+    if (DIM_TABS.has(name)) tab.classList.add('dim');
   });
 }
 
 document.querySelectorAll('.tab').forEach(tab => {
   const name = tab.textContent.trim().toLowerCase();
-  if (['videos', 'research', 'maps'].includes(name)) { tab.classList.add('dim'); return; }
+  if (DIM_TABS.has(name)) { tab.classList.add('dim'); return; }
   tab.addEventListener('click', () => {
     if (tab.classList.contains('active')) return;
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -531,9 +535,7 @@ function dispatchSearch(q, tab) {
 }
 
 async function doSearchImages(q) {
-  const col     = document.getElementById('results-col');
-  const sidebar = document.getElementById('sidebar');
-  document.querySelector('.main').classList.add('wide');
+  mainEl.classList.add('wide');
   sidebar.innerHTML = '';
   col.innerHTML = '<div class="meta skeleton" style="width:180px;height:13px;margin-bottom:1.1rem">&nbsp;</div>' +
     '<div class="images-grid">' +
@@ -549,8 +551,7 @@ async function doSearchImages(q) {
 }
 
 async function doSearchNews(q) {
-  const col = document.getElementById('results-col');
-  document.querySelector('.main').classList.remove('wide');
+  mainEl.classList.remove('wide');
   col.innerHTML = Array(5).fill(`
     <div class="news-card" style="pointer-events:none">
       <div class="news-card-body">
@@ -566,13 +567,12 @@ async function doSearchNews(q) {
     renderNews(await res.json());
   } catch (err) {
     col.innerHTML = `<div class="empty"><strong>Could not load news</strong><br><small style="opacity:.5">${err.message}</small></div>`;
-    document.getElementById('sidebar').innerHTML = '';
+    sidebar.innerHTML = '';
   }
 }
 
 function renderImages(data) {
-  const col = document.getElementById('results-col');
-  document.querySelector('.main').classList.add('wide');
+  mainEl.classList.add('wide');
   if (!data.results.length) {
     col.innerHTML = '<div class="empty"><strong>No images found</strong>Try a different query.</div>';
     return;
@@ -591,9 +591,7 @@ function renderImages(data) {
 }
 
 function renderNews(data) {
-  const col     = document.getElementById('results-col');
-  const sidebar = document.getElementById('sidebar');
-  document.querySelector('.main').classList.remove('wide');
+  mainEl.classList.remove('wide');
   if (!data.results.length) {
     col.innerHTML = '<div class="empty"><strong>No news found</strong>Try a different query.</div>';
     sidebar.innerHTML = '';
@@ -630,9 +628,7 @@ function renderNews(data) {
 }
 
 function renderResults(data, elapsed) {
-  const col     = document.getElementById('results-col');
-  const sidebar = document.getElementById('sidebar');
-  document.querySelector('.main').classList.remove('wide');
+  mainEl.classList.remove('wide');
   const results = data.results || [];
   const total   = data.total  || 0;
 
@@ -695,12 +691,6 @@ function renderResults(data, elapsed) {
           related.map(s => `<div class="chip" data-q="${s}">${s}</div>`).join('')
         }</div>
       </div>`;
-  } else {
-    html += `
-      <div class="related" id="related">
-        <div class="related-title">Related searches</div>
-        <div class="related-chips" id="related-chips"></div>
-      </div>`;
   }
 
   html += renderPagination(currentPage, results.length >= 10);
@@ -739,21 +729,6 @@ function renderResults(data, elapsed) {
   }
 }
 
-function renderChips(suggestions, query) {
-  const chips = document.getElementById('related-chips');
-  if (!chips) return;
-  if (!suggestions.length) {
-    document.getElementById('related').style.display = 'none';
-    return;
-  }
-  chips.innerHTML = suggestions.map(s =>
-    `<div class="chip" data-q="${s}">${s}</div>`
-  ).join('');
-  chips.querySelectorAll('.chip').forEach(el => {
-    el.addEventListener('click', () => goSearch(el.dataset.q));
-  });
-}
-
 // ── Skeleton loader ───────────────────────────────────────────────────────
 function showSkeleton() {
   const sk = (w1, w2) => `
@@ -763,7 +738,7 @@ function showSkeleton() {
       <div class="skeleton" style="width:100%;height:11px;border-radius:4px;margin-bottom:.28rem"></div>
       <div class="skeleton" style="width:${w2};height:11px;border-radius:4px"></div>
     </div>`;
-  document.getElementById('results-col').innerHTML =
+  col.innerHTML =
     `<div class="skeleton" style="width:190px;height:12px;border-radius:4px;margin-bottom:1.4rem"></div>
      <div class="snippet" style="pointer-events:none">
        <div class="skeleton" style="width:90px;height:9px;border-radius:4px;margin-bottom:.75rem"></div>
@@ -773,7 +748,7 @@ function showSkeleton() {
        <div class="skeleton" style="width:140px;height:9px;border-radius:4px"></div>
      </div>
      ${sk('68%','86%')}${sk('74%','91%')}${sk('60%','82%')}${sk('71%','77%')}`;
-  document.getElementById('sidebar').innerHTML =
+  sidebar.innerHTML =
     `<div class="side-card">
        <div class="skeleton" style="width:82%;height:15px;border-radius:4px;margin-bottom:.42rem"></div>
        <div class="skeleton" style="width:46%;height:10px;border-radius:4px;margin-bottom:1rem"></div>
@@ -811,9 +786,8 @@ function saveHistory(q) {
 
 // ── Search API call ───────────────────────────────────────────────────────
 async function doSearch(query) {
-  const col  = document.getElementById('results-col');
   showSkeleton();
-  document.querySelector('.main').classList.remove('wide');
+  mainEl.classList.remove('wide');
   const page = parseInt(getParam('page')) || 1;
   const t0   = performance.now();
 
@@ -832,7 +806,7 @@ async function doSearch(query) {
         Make sure the server is running: <code style="color:#4cf0ff">uvicorn api.main:app --port 8000</code>
         <br><br><small style="opacity:.5">${err.message}</small>
       </div>`;
-    document.getElementById('sidebar').innerHTML = '';
+    sidebar.innerHTML = '';
   }
 }
 
@@ -914,9 +888,8 @@ if (query) {
   initTabs();
   dispatchSearch(query, currentTab);
 } else {
-  document.getElementById('results-col').innerHTML =
-    '<div class="empty"><strong>No query</strong>Go back and search something.</div>';
-  document.getElementById('sidebar').innerHTML = '';
+  col.innerHTML = '<div class="empty"><strong>No query</strong>Go back and search something.</div>';
+  sidebar.innerHTML = '';
 }
 </script>
 </body>

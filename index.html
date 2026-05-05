@@ -311,7 +311,7 @@ function renderHistory() {
     el.querySelector('.suggest-remove')?.addEventListener('mousedown', e => {
       e.preventDefault(); e.stopPropagation();
       const q = e.currentTarget.dataset.q;
-      const hist = loadHistory().filter(h => h !== q);
+      const hist = items.filter(h => h !== q);
       localStorage.setItem(HIST_KEY, JSON.stringify(hist));
       renderHistory();
     });

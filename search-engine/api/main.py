@@ -172,38 +172,11 @@ def _highlight(text: str, terms: list[str]) -> str:
     return text
 
 
-async def _serper_search(query: str, num: int = 10, page: int = 1) -> dict:
+async def _serper_post(path: str, payload: dict) -> dict:
     async with httpx.AsyncClient() as client:
         r = await client.post(
-            "https://google.serper.dev/search",
-            json={"q": query, "num": num, "page": page},
-            headers={
-                "X-API-KEY": SERPER_API_KEY,
-                "Content-Type": "application/json",
-            },
-            timeout=10,
-        )
-        r.raise_for_status()
-        return r.json()
-
-
-async def _serper_images(query: str, num: int = 10) -> dict:
-    async with httpx.AsyncClient() as client:
-        r = await client.post(
-            "https://google.serper.dev/images",
-            json={"q": query, "num": num},
-            headers={"X-API-KEY": SERPER_API_KEY, "Content-Type": "application/json"},
-            timeout=10,
-        )
-        r.raise_for_status()
-        return r.json()
-
-
-async def _serper_news(query: str, num: int = 10) -> dict:
-    async with httpx.AsyncClient() as client:
-        r = await client.post(
-            "https://google.serper.dev/news",
-            json={"q": query, "num": num},
+            f"https://google.serper.dev{path}",
+            json=payload,
             headers={"X-API-KEY": SERPER_API_KEY, "Content-Type": "application/json"},
             timeout=10,
         )
@@ -301,7 +274,7 @@ async def search(
     # ── Serper path ──────────────────────────────────────────────────────
     if ranker == "serper" and SERPER_API_KEY:
         try:
-            data = await _serper_search(q, num=min(top_k, 10), page=page)
+            data = await _serper_post("/search", {"q": q, "num": min(top_k, 10), "page": page})
             return _normalize_serper(data, q, page)
         except httpx.HTTPStatusError as e:
             if e.response.status_code == 429:
@@ -330,7 +303,7 @@ async def search_images(
     if not SERPER_API_KEY:
         raise HTTPException(status_code=503, detail="Serper API key not configured.")
     try:
-        data = await _serper_images(q, num=num)
+        data = await _serper_post("/images", {"q": q, "num": num})
     except httpx.HTTPStatusError as e:
         raise HTTPException(status_code=502, detail=f"Serper error: {e.response.status_code}")
     except httpx.RequestError:
@@ -356,7 +329,7 @@ async def search_news(
     if not SERPER_API_KEY:
         raise HTTPException(status_code=503, detail="Serper API key not configured.")
     try:
-        data = await _serper_news(q, num=num)
+        data = await _serper_post("/news", {"q": q, "num": num})
     except httpx.HTTPStatusError as e:
         raise HTTPException(status_code=502, detail=f"Serper error: {e.response.status_code}")
     except httpx.RequestError:
