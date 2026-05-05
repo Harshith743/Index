@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "url": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+    "title": "Python (programming language)",
+    "text": "Python is a high-level, general-purpose programming language. Its design philosophy emphasizes code readability with the use of significant indentation. Python is dynamically typed and garbage-collected. It supports multiple programming paradigms, including structured, object-oriented, and functional programming. Python was created by Guido van Rossum and first released in 1991. Python consistently ranks as one of the most popular programming languages. Python is widely used for web development, data science, artificial intelligence, machine learning, and automation scripting."
+  },
+  {
+    "id": 2,
+    "url": "https://en.wikipedia.org/wiki/Machine_learning",
+    "title": "Machine Learning",
+    "text": "Machine learning is a branch of artificial intelligence and computer science which focuses on the use of data and algorithms to imitate the way that humans learn, gradually improving its accuracy. Machine learning is an important component of the growing field of data science. Through the use of statistical methods, algorithms are trained to make classifications or predictions, uncovering key insights within data mining projects. Supervised learning, unsupervised learning, and reinforcement learning are the three main types of machine learning."
+  },
+  {
+    "id": 3,
+    "url": "https://en.wikipedia.org/wiki/Search_engine",
+    "title": "Search Engine",
+    "text": "A search engine is a software system designed to carry out web searches. They search the World Wide Web in a systematic way for particular information specified in a textual web search query. The search results are generally presented in a line of results, often referred to as search engine results pages. The information may be a mix of hyperlinks to web pages, images, videos, infographics, articles, research papers, and other types of files. Popular search engines include Google, Bing, and DuckDuckGo. Search engines use web crawlers to index web pages."
+  },
+  {
+    "id": 4,
+    "url": "https://en.wikipedia.org/wiki/Inverted_index",
+    "title": "Inverted Index",
+    "text": "An inverted index is a database index storing a mapping from content, such as words or numbers, to its locations in a document or a set of documents. The purpose of an inverted index is to allow fast full-text searches, at a cost of increased processing when a document is added to the database. The inverted file may be the database file itself, rather than its index. It is the most popular data structure used in document retrieval systems, used on a large scale for example in search engines. An inverted index consists of a posting list for each term."
+  },
+  {
+    "id": 5,
+    "url": "https://en.wikipedia.org/wiki/TF-IDF",
+    "title": "TF-IDF",
+    "text": "TF-IDF, short for term frequency-inverse document frequency, is a numerical statistic that is intended to reflect how important a word is to a document in a collection or corpus. It is often used as a weighting factor in searches of information retrieval, text mining, and user modeling. The tf-idf value increases proportionally to the number of times a word appears in the document and is offset by the number of documents in the corpus that contain the word. The inverse document frequency is a measure of how much information a term provides."
+  },
+  {
+    "id": 6,
+    "url": "https://en.wikipedia.org/wiki/Web_crawler",
+    "title": "Web Crawler",
+    "text": "A web crawler, sometimes called a spider or spiderbot and often shortened to crawler, is an internet bot that systematically browses the World Wide Web and that is typically operated by search engines for the purpose of web indexing. Web crawlers copy pages for processing by a search engine, which indexes the downloaded pages so users can search more efficiently. Crawlers consume resources on visited systems and often visit sites without being invited. A crawler must first be seeded with a list of URLs to visit, called seeds."
+  },
+  {
+    "id": 7,
+    "url": "https://en.wikipedia.org/wiki/Natural_language_processing",
+    "title": "Natural Language Processing",
+    "text": "Natural language processing is an interdisciplinary subfield of linguistics, computer science, and artificial intelligence concerned with the interactions between computers and human language. It was founded in the 1950s and explores how to program computers to process and analyze large amounts of natural language data. The goal is a computer capable of understanding the contents of documents and the contextual nuances of the language within them. Tokenization, stemming, lemmatization, and named entity recognition are common NLP tasks."
+  },
+  {
+    "id": 8,
+    "url": "https://en.wikipedia.org/wiki/BM25",
+    "title": "Okapi BM25",
+    "text": "BM25 is a ranking function used by search engines to estimate the relevance of documents to a given search query. It is based on the probabilistic retrieval framework developed by Stephen Robertson and others in the 1970s and 1980s. BM25 stands for Best Match 25. The BM25 ranking function addresses limitations of TF-IDF, particularly around term frequency saturation and document length normalization. BM25 uses parameters k1 to control term frequency saturation and b to control document length normalization. It is the industry standard for keyword search ranking."
+  },
+  {
+    "id": 9,
+    "url": "https://en.wikipedia.org/wiki/Data_structure",
+    "title": "Data Structure",
+    "text": "In computer science, a data structure is a data organization, management, and storage format that is usually chosen for efficient access to data. More precisely, a data structure is a collection of data values, the relationships among them, and the functions or operations that can be applied to the data. Data structures serve as the basis for abstract data types. Common data structures include arrays, linked lists, stacks, queues, hash tables, trees, and graphs. The choice of data structure often depends on the algorithm being implemented."
+  },
+  {
+    "id": 10,
+    "url": "https://en.wikipedia.org/wiki/Trie",
+    "title": "Trie",
+    "text": "In computer science, a trie, also called digital tree or prefix tree, is a type of k-ary search tree, a tree data structure used for locating specific keys from within a set. These keys are most often strings, with links between nodes defined not by the entire key, but by individual characters. In order to access a key in the tree, the trie is traversed depth-first, following the links between nodes, which represent each character in the key. Tries are particularly useful for implementing autocomplete and prefix search features in search engines."
+  },
+  {
+    "id": 11,
+    "url": "https://en.wikipedia.org/wiki/FastAPI",
+    "title": "FastAPI",
+    "text": "FastAPI is a modern, fast, web framework for building APIs with Python based on standard Python type hints. The key features are that it is fast, up to 300% faster than Flask, easy to use, short code and fewer bugs. FastAPI is based on Starlette for the web parts and Pydantic for the data parts. It automatically generates interactive documentation using Swagger UI and ReDoc. FastAPI supports asynchronous request handling using Python async and await. It has become very popular for building REST APIs and microservices in Python."
+  },
+  {
+    "id": 12,
+    "url": "https://en.wikipedia.org/wiki/Stemming",
+    "title": "Stemming",
+    "text": "In linguistic morphology and information retrieval, stemming is the process of reducing inflected or derived words to their word stem, base, or root form. A stemming algorithm or stemmer is a program that reduces a word to its stem form. Stemming is important in natural language processing and information retrieval. The Porter stemmer is a widely used stemming algorithm for English. Lemmatization is a related process that reduces words to their dictionary base form, or lemma, using vocabulary and morphological analysis."
+  },
+  {
+    "id": 13,
+    "url": "https://en.wikipedia.org/wiki/Stop_word",
+    "title": "Stop Words",
+    "text": "In computing, stop words are words which are filtered out before or after processing of natural language data. Though stop words usually refer to the most common words in a language, there is no single universal list of stop words. The most common stop words in English include the, a, an, and, in, on, at, of, for, with, is, are, was, were. Stop words are removed during text preprocessing to reduce noise and improve search efficiency. Removing stop words reduces the size of the inverted index significantly."
+  },
+  {
+    "id": 14,
+    "url": "https://en.wikipedia.org/wiki/PageRank",
+    "title": "PageRank",
+    "text": "PageRank is an algorithm used by Google Search to rank web pages in their search engine results. It is named after both the term web page and co-founder Larry Page. PageRank is a way of measuring the importance of website pages. According to Google, PageRank works by counting the number and quality of links to a page to determine a rough estimate of how important the website is. The underlying assumption is that more important websites are likely to receive more links from other websites. PageRank is computed iteratively using the power method."
+  },
+  {
+    "id": 15,
+    "url": "https://en.wikipedia.org/wiki/Information_retrieval",
+    "title": "Information Retrieval",
+    "text": "Information retrieval is the process of obtaining information system resources that are relevant to an information need from a collection of those resources. Searches can be based on full-text or other content-based indexing. Information retrieval is the science of searching for information in documents, searching for documents themselves, searching for metadata that describe documents, or searching within databases. Precision and recall are key metrics for evaluating information retrieval systems. The vector space model and probabilistic retrieval models are common approaches."
+  },
+  {
+    "id": 16,
+    "url": "https://en.wikipedia.org/wiki/SQLite",
+    "title": "SQLite",
+    "text": "SQLite is a database engine written in the C programming language. It is not a client-server database engine, but rather embedded into the end program. SQLite is the most widely deployed database in the world with millions of deployments. It is used in web browsers, mobile applications, and embedded systems. SQLite is self-contained, serverless, zero-configuration, and transactional. It stores the entire database as a single cross-platform file. SQLite supports most of SQL standard including transactions, triggers, and views."
+  },
+  {
+    "id": 17,
+    "url": "https://en.wikipedia.org/wiki/NLTK",
+    "title": "NLTK",
+    "text": "The Natural Language Toolkit, or more commonly NLTK, is a suite of libraries and programs for symbolic and statistical natural language processing for English written in Python. It was developed by Steven Bird and Edward Loper in the Department of Computer and Information Science at the University of Pennsylvania. NLTK includes graphical demonstrations and sample data. It is accompanied by a book that explains the underlying concepts behind the language processing tasks supported by the toolkit. NLTK provides tools for tokenization, parsing, classification, stemming, tagging, and semantic reasoning."
+  },
+  {
+    "id": 18,
+    "url": "https://en.wikipedia.org/wiki/Spell_checker",
+    "title": "Spell Checker",
+    "text": "A spell checker is a software feature that checks for misspellings in a text. Spell checkers can use two main strategies: comparing words against a dictionary or using an algorithm to detect incorrectly spelled words. The Levenshtein distance algorithm measures the minimum edit distance between two strings and is used in spell correction. SymSpell is a fast symmetric delete spelling correction algorithm. Modern spell checkers in search engines use context-aware corrections that consider surrounding words to determine the most likely intended word."
+  },
+  {
+    "id": 19,
+    "url": "https://en.wikipedia.org/wiki/Autocomplete",
+    "title": "Autocomplete",
+    "text": "Autocomplete, or word completion, is a feature in which an application predicts the rest of a word a user is typing. In search engines, autocomplete provides query suggestions as the user types. This is also known as search as you type or inline completion. Autocomplete can be implemented using a trie data structure, which enables prefix-based lookups in logarithmic time. Search engines also use frequency data to rank autocomplete suggestions by popularity. Google Search popularized the feature with its Google Suggest system."
+  },
+  {
+    "id": 20,
+    "url": "https://en.wikipedia.org/wiki/Snippet_(programming)",
+    "title": "Snippet",
+    "text": "In the context of search engines, a snippet is a small piece of text extracted from a web page that is displayed in search results to help users determine if the page is relevant to their query. Snippets are typically extracted from the portion of the document most relevant to the search query. Search engines highlight query terms within the snippet to make it easy for users to identify why the result was returned. Dynamic snippets are generated at query time by finding the passage in the document that best matches the query terms."
+  }
+]

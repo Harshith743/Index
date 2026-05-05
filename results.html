@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Index — Search Results</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; font-family: 'Space Grotesk', sans-serif; color: #fff; min-height: 100vh; }
+    canvas { position: fixed; inset: 0; z-index: 0; }
+
+    /* Frosted wall behind content */
+    .wall {
+      position: fixed; inset: 0; z-index: 1;
+      background: rgba(0, 0, 8, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* ── Header ── */
+    .header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(0, 0, 10, 0.55);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      padding: 0 2rem;
+    }
+    .header-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; align-items: center; gap: 1.4rem;
+      height: 64px;
+    }
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.35rem; font-weight: 700;
+      background: linear-gradient(135deg, #4cf0ff, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Search bar with autocomplete */
+    .search-wrap {
+      flex: 1; position: relative; max-width: 600px;
+    }
+    .search-bar {
+      display: flex; align-items: center; gap: .6rem;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px; padding: 0 1rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search-bar:focus-within {
+      border-color: rgba(76,240,255,.4);
+      box-shadow: 0 0 0 3px rgba(76,240,255,.07);
+    }
+    .search-bar svg { opacity: .4; flex-shrink: 0; color: #fff; transition: opacity .2s; }
+    .search-bar:focus-within svg { opacity: .85; color: #4cf0ff; }
+    .search-bar input {
+      flex: 1; background: none; border: none; outline: none;
+      font-family: inherit; font-size: .92rem; color: #fff;
+      padding: .62rem 0; caret-color: #4cf0ff;
+    }
+    .search-bar input::placeholder { color: rgba(255,255,255,.28); }
+
+    /* Autocomplete dropdown */
+    .suggest-box {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: rgba(4, 4, 18, 0.94);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 10px;
+      backdrop-filter: blur(24px);
+      overflow: hidden; z-index: 100;
+      display: none;
+    }
+    .suggest-box.open { display: block; }
+    .suggest-item {
+      padding: .55rem 1rem;
+      font-size: .84rem; color: rgba(255,255,255,.5);
+      cursor: pointer; display: flex; align-items: center; gap: .5rem;
+      transition: background .1s, color .1s;
+    }
+    .suggest-item + .suggest-item { border-top: 1px solid rgba(255,255,255,.05); }
+    .suggest-item:hover, .suggest-item.hl { background: rgba(76,240,255,.06); color: #fff; }
+    .suggest-item svg { opacity: .25; flex-shrink: 0; }
+    .suggest-item:hover svg, .suggest-item.hl svg { opacity: .6; color: #4cf0ff; }
+
+    /* ── Nav tabs ── */
+    .tabs {
+      position: sticky; top: 64px; z-index: 9;
+      background: rgba(0,0,10,.45);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      padding: 0 2rem;
+    }
+    .tabs-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; gap: 0; align-items: center;
+    }
+    .tab {
+      font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+      padding: .75rem 1rem; color: rgba(255,255,255,.35);
+      cursor: pointer; border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+      white-space: nowrap;
+    }
+    .tab:hover { color: rgba(255,255,255,.65); }
+    .tab.active { color: #4cf0ff; border-bottom-color: #4cf0ff; }
+
+    /* ── Main layout ── */
+    .main {
+      position: relative; z-index: 2;
+      max-width: 900px; margin: 0 auto;
+      padding: 1.6rem 2rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 2.4rem;
+      align-items: start;
+    }
+
+    /* ── Results meta ── */
+    .meta {
+      font-size: .72rem; color: rgba(255,255,255,.28);
+      margin-bottom: 1.4rem; letter-spacing: .02em;
+    }
+    .meta span { color: rgba(255,255,255,.45); }
+
+    /* ── Result card ── */
+    .result {
+      margin-bottom: 1.6rem;
+      animation: fadeUp .4s ease both;
+    }
+    .result:nth-child(2) { animation-delay: .04s; }
+    .result:nth-child(3) { animation-delay: .08s; }
+    .result:nth-child(4) { animation-delay: .12s; }
+    .result:nth-child(5) { animation-delay: .16s; }
+    .result:nth-child(6) { animation-delay: .20s; }
+    .result:nth-child(7) { animation-delay: .24s; }
+
+    .result-url {
+      font-size: .72rem; color: rgba(255,255,255,.35);
+      margin-bottom: .25rem; display: flex; align-items: center; gap: .4rem;
+    }
+    .result-favicon {
+      width: 14px; height: 14px; border-radius: 3px;
+      background: rgba(255,255,255,.1);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 8px; flex-shrink: 0;
+    }
+    .result-title {
+      font-size: 1.05rem; font-weight: 500;
+      color: #7ec8f7; margin-bottom: .35rem;
+      cursor: pointer; display: block;
+      transition: color .15s;
+      text-wrap: pretty;
+      text-decoration: none;
+    }
+    .result-title:hover { color: #a5d8ff; }
+    .result-desc {
+      font-size: .85rem; color: rgba(255,255,255,.5);
+      line-height: 1.55; text-wrap: pretty;
+    }
+    .result-desc em { color: rgba(255,255,255,.75); font-style: normal; }
+
+    /* Featured snippet */
+    .snippet {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px; padding: 1.1rem 1.3rem;
+      margin-bottom: 1.6rem;
+      animation: fadeUp .3s ease both;
+    }
+    .snippet-label {
+      font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(76,240,255,.6); margin-bottom: .6rem;
+    }
+    .snippet-text {
+      font-size: .9rem; color: rgba(255,255,255,.7);
+      line-height: 1.6; text-wrap: pretty;
+    }
+    .snippet-source {
+      margin-top: .75rem; font-size: .72rem; color: rgba(255,255,255,.3);
+    }
+    .snippet-source a { color: #7ec8f7; cursor: pointer; text-decoration: none; }
+    .snippet-source a:hover { color: #a5d8ff; }
+
+    /* ── Sidebar ── */
+    .sidebar { display: flex; flex-direction: column; gap: 1.2rem; }
+
+    .side-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px; padding: 1.1rem 1.3rem;
+      animation: fadeUp .4s .1s ease both;
+    }
+    .side-card-title {
+      font-size: .95rem; font-weight: 600;
+      margin-bottom: .2rem; color: rgba(255,255,255,.9);
+    }
+    .side-card-sub {
+      font-size: .75rem; color: rgba(255,255,255,.35);
+      margin-bottom: .8rem;
+    }
+    .side-card-body {
+      font-size: .82rem; color: rgba(255,255,255,.55);
+      line-height: 1.55;
+    }
+    .side-divider { height: 1px; background: rgba(255,255,255,.07); margin: .7rem 0; }
+    .side-row {
+      display: flex; justify-content: space-between;
+      font-size: .78rem; padding: .25rem 0;
+    }
+    .side-row-label { color: rgba(255,255,255,.35); }
+    .side-row-val   { color: rgba(255,255,255,.75); }
+
+    /* Related searches */
+    .related { margin-top: .4rem; }
+    .related-title {
+      font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.28); margin-bottom: .7rem;
+    }
+    .related-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .chip {
+      font-size: .72rem; padding: .3rem .75rem;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,.1);
+      color: rgba(255,255,255,.45); cursor: pointer;
+      transition: color .15s, border-color .15s;
+    }
+    .chip:hover { color: #4cf0ff; border-color: rgba(76,240,255,.3); }
+
+    /* Empty state */
+    .empty {
+      text-align: center; padding: 4rem 0;
+      color: rgba(255,255,255,.3); font-size: .9rem;
+    }
+    .empty strong { display: block; font-size: 1.2rem; color: rgba(255,255,255,.5); margin-bottom: .4rem; }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: rgba(255,255,255,.06); border-radius: 6px;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:.7} }
+
+    /* Pagination */
+    .pagination {
+      display: flex; align-items: center; gap: .3rem;
+      margin-top: 2rem;
+    }
+    .page-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .82rem; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.1);
+      color: rgba(255,255,255,.45);
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    .page-btn:hover { color: #fff; border-color: rgba(255,255,255,.25); }
+    .page-btn.active { background: rgba(76,240,255,.12); color: #4cf0ff; border-color: rgba(76,240,255,.3); }
+
+    /* ── Images grid ── */
+    .main.wide { grid-template-columns: 1fr; }
+    .main.wide .sidebar { display: none; }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: .65rem;
+    }
+    .image-card {
+      border-radius: 10px; overflow: hidden;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      text-decoration: none; display: block;
+      transition: border-color .2s, transform .15s;
+      animation: fadeUp .35s ease both;
+    }
+    .image-card:hover { border-color: rgba(255,255,255,.2); transform: translateY(-2px); }
+    .image-card img {
+      width: 100%; display: block;
+      aspect-ratio: 4/3; object-fit: cover;
+      background: rgba(255,255,255,.04);
+    }
+    .image-card-info { padding: .45rem .55rem; }
+    .image-card-title {
+      font-size: .7rem; color: rgba(255,255,255,.55);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .image-card-source {
+      font-size: .62rem; color: rgba(255,255,255,.25);
+      margin-top: .12rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ── News cards ── */
+    .news-card {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px; padding: 1rem 1.1rem;
+      text-decoration: none; margin-bottom: 1rem;
+      transition: border-color .15s, background .15s;
+      animation: fadeUp .4s ease both;
+    }
+    .news-card:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
+    .news-card-body { flex: 1; min-width: 0; }
+    .news-card-meta { display: flex; align-items: center; gap: .5rem; margin-bottom: .32rem; flex-wrap: wrap; }
+    .news-source { font-size: .68rem; color: rgba(255,255,255,.38); }
+    .news-date {
+      font-size: .63rem; padding: .1rem .45rem; border-radius: 999px;
+      background: rgba(76,240,255,.07); border: 1px solid rgba(76,240,255,.15);
+      color: rgba(76,240,255,.7);
+    }
+    .news-title {
+      font-size: .96rem; font-weight: 500; color: rgba(255,255,255,.82);
+      margin-bottom: .3rem; line-height: 1.4; text-wrap: pretty;
+    }
+    .news-snippet { font-size: .81rem; color: rgba(255,255,255,.38); line-height: 1.55; text-wrap: pretty; }
+    .news-thumb {
+      width: 88px; height: 68px; flex-shrink: 0;
+      border-radius: 8px; object-fit: cover;
+      background: rgba(255,255,255,.06);
+    }
+
+    /* Unavailable tabs */
+    .tab.dim { opacity: .28; cursor: default; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 700px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div class="wall"></div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">Index</a>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="search-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search…" />
+      </div>
+      <div class="suggest-box" id="suggest-box"></div>
+    </div>
+  </div>
+</header>
+
+<!-- Tabs -->
+<nav class="tabs">
+  <div class="tabs-inner">
+    <div class="tab active">All</div>
+    <div class="tab">Images</div>
+    <div class="tab">News</div>
+    <div class="tab">Videos</div>
+    <div class="tab">Research</div>
+    <div class="tab">Maps</div>
+  </div>
+</nav>
+
+<!-- Results -->
+<main class="main">
+  <div class="results-col" id="results-col">
+    <!-- Populated by JS -->
+    <div class="meta skeleton" style="width:200px;height:14px;margin-bottom:1.4rem;">&nbsp;</div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <!-- Populated by JS -->
+  </aside>
+</main>
+
+<script>
+const API_BASE = 'http://localhost:8000';
+
+// ── Star background (same as index.html) ─────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = canvas.width  = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+const mouse = { x: W/2, y: H/2 };
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+let held = false, hx = 0, hy = 0, hp = 0;
+window.addEventListener('mousedown',  e => { held = true;  hx = e.clientX; hy = e.clientY; });
+window.addEventListener('mouseup',    () => { held = false; });
+
+const COUNT = 2200;
+const stars = Array.from({length: COUNT}, () => {
+  const x = Math.random() * W, y = Math.random() * H;
+  return { hx: x, hy: y, x, y, r: Math.random() < 0.06 ? Math.random() * 1.0 + 1.1 : Math.random() * 0.6 + 0.25, b: Math.random() * 0.3 + 0.7 };
+});
+
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 33) return;
+  last = now;
+  hp = held ? Math.min(1, hp + 0.18) : Math.max(0, hp - 0.1);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  if (hp > 0.01) {
+    const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 90);
+    g.addColorStop(0, `rgba(160,180,255,${0.07 * hp})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(hx, hy, 90, 0, Math.PI*2); ctx.fill();
+  }
+  for (const s of stars) {
+    const mdx = mouse.x - s.hx, mdy = mouse.y - s.hy;
+    const md  = Math.sqrt(mdx*mdx + mdy*mdy);
+    const R   = 300;
+    const t   = md < R ? Math.pow(1 - md/R, 2) : 0;
+    const pull = t * 7;
+    const tx = s.hx + (md > 0.1 ? (mdx/md) * pull : 0);
+    const ty = s.hy + (md > 0.1 ? (mdy/md) * pull : 0);
+    if (hp > 0.01) {
+      const cdx = hx - s.hx, cdy = hy - s.hy;
+      const cd  = Math.sqrt(cdx*cdx + cdy*cdy);
+      const cR  = 260;
+      const ct  = cd < cR ? Math.pow(1 - cd/cR, 2) * hp : 0;
+      const ntx = tx + (cd > 0.1 ? (cdx/cd) * ct * 13 : 0);
+      const nty = ty + (cd > 0.1 ? (cdy/cd) * ct * 13 : 0);
+      s.x += (ntx - s.x) * 0.25; s.y += (nty - s.y) * 0.25;
+    } else {
+      s.x += (tx - s.x) * 0.25; s.y += (ty - s.y) * 0.25;
+    }
+    const r = s.r * (1 + t * 0.55);
+    ctx.globalAlpha = s.b; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI*2); ctx.fill();
+    if (s.r > 0.7) {
+      const fd = r * 0.9;
+      ctx.globalAlpha = s.b * 0.18;
+      ctx.fillStyle = 'rgb(255,70,70)';  ctx.beginPath(); ctx.arc(s.x - fd*0.4, s.y,       r*0.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgb(70,120,255)'; ctx.beginPath(); ctx.arc(s.x + fd*0.4, s.y,       r*0.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgb(70,220,80)';  ctx.beginPath(); ctx.arc(s.x,       s.y - fd*0.3, r*0.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+}
+requestAnimationFrame(frame);
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+let currentTab = 'all';
+
+function initTabs() {
+  const p = getParam('tab') || 'all';
+  currentTab = p;
+  document.querySelectorAll('.tab').forEach(tab => {
+    const name = tab.textContent.trim().toLowerCase();
+    tab.classList.toggle('active', name === p);
+    if (['videos', 'research', 'maps'].includes(name)) tab.classList.add('dim');
+  });
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  const name = tab.textContent.trim().toLowerCase();
+  if (['videos', 'research', 'maps'].includes(name)) { tab.classList.add('dim'); return; }
+  tab.addEventListener('click', () => {
+    if (tab.classList.contains('active')) return;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentTab = name;
+    const q = getParam('q');
+    if (q) {
+      history.replaceState(null, '', `?q=${encodeURIComponent(q)}&tab=${name}`);
+      dispatchSearch(q, name);
+    }
+  });
+});
+
+// ── Utilities ─────────────────────────────────────────────────────────────
+function getParam(name) {
+  return new URLSearchParams(window.location.search).get(name) || '';
+}
+
+function goSearch(q) {
+  const trimmed = q.trim();
+  if (!trimmed) return;
+  const tabSuffix = currentTab !== 'all' ? `&tab=${currentTab}` : '';
+  window.location.href = `results.html?q=${encodeURIComponent(trimmed)}${tabSuffix}`;
+}
+
+// Safe HTML: strip tags from user-supplied strings, but allow <mark> → <em>
+function markToEm(html) {
+  return html
+    .replace(/<mark>/gi, '<em>')
+    .replace(/<\/mark>/gi, '</em>');
+}
+
+function getDomain(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); }
+  catch { return url; }
+}
+
+function getFavChar(url) {
+  try { return new URL(url).hostname.replace(/^www\./, '')[0].toUpperCase(); }
+  catch { return '?'; }
+}
+
+function fmtTime(ms) {
+  return ms < 1000 ? `${ms} ms` : `${(ms/1000).toFixed(2)} s`;
+}
+
+// ── Render helpers ────────────────────────────────────────────────────────
+function rankerLabel(ranker) {
+  if (ranker === 'serper') return 'Google (Serper)';
+  if (ranker === 'bm25')   return 'BM25 (local)';
+  if (ranker === 'tfidf')  return 'TF-IDF (local)';
+  return ranker.toUpperCase();
+}
+
+function dispatchSearch(q, tab) {
+  if (tab === 'images') doSearchImages(q);
+  else if (tab === 'news') doSearchNews(q);
+  else doSearch(q);
+}
+
+async function doSearchImages(q) {
+  const col     = document.getElementById('results-col');
+  const sidebar = document.getElementById('sidebar');
+  document.querySelector('.main').classList.add('wide');
+  sidebar.innerHTML = '';
+  col.innerHTML = '<div class="meta skeleton" style="width:180px;height:13px;margin-bottom:1.1rem">&nbsp;</div>' +
+    '<div class="images-grid">' +
+    Array(10).fill('<div class="skeleton" style="height:140px;border-radius:10px;"></div>').join('') +
+    '</div>';
+  try {
+    const res = await fetch(`${API_BASE}/search/images?q=${encodeURIComponent(q)}&num=10`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    renderImages(await res.json());
+  } catch (err) {
+    col.innerHTML = `<div class="empty"><strong>Could not load images</strong><br><small style="opacity:.5">${err.message}</small></div>`;
+  }
+}
+
+async function doSearchNews(q) {
+  const col = document.getElementById('results-col');
+  document.querySelector('.main').classList.remove('wide');
+  col.innerHTML = Array(5).fill(`
+    <div class="news-card" style="pointer-events:none">
+      <div class="news-card-body">
+        <div class="skeleton" style="width:55px;height:11px;border-radius:4px;margin-bottom:.45rem;"></div>
+        <div class="skeleton" style="width:88%;height:15px;border-radius:4px;margin-bottom:.35rem;"></div>
+        <div class="skeleton" style="width:65%;height:11px;border-radius:4px;"></div>
+      </div>
+      <div class="skeleton news-thumb"></div>
+    </div>`).join('');
+  try {
+    const res = await fetch(`${API_BASE}/search/news?q=${encodeURIComponent(q)}&num=10`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    renderNews(await res.json());
+  } catch (err) {
+    col.innerHTML = `<div class="empty"><strong>Could not load news</strong><br><small style="opacity:.5">${err.message}</small></div>`;
+    document.getElementById('sidebar').innerHTML = '';
+  }
+}
+
+function renderImages(data) {
+  const col = document.getElementById('results-col');
+  document.querySelector('.main').classList.add('wide');
+  if (!data.results.length) {
+    col.innerHTML = '<div class="empty"><strong>No images found</strong>Try a different query.</div>';
+    return;
+  }
+  let html = `<div class="meta">About <span>${data.total}</span> image${data.total !== 1 ? 's' : ''}</div><div class="images-grid">`;
+  data.results.forEach((img, i) => {
+    html += `<a class="image-card" href="${img.link}" target="_blank" rel="noopener" style="animation-delay:${i*.03}s">
+      <img src="${img.thumbnail_url}" alt="${img.title.replace(/"/g, '')}" loading="lazy" />
+      <div class="image-card-info">
+        <div class="image-card-title">${img.title}</div>
+        <div class="image-card-source">${img.source}</div>
+      </div>
+    </a>`;
+  });
+  col.innerHTML = html + '</div>';
+}
+
+function renderNews(data) {
+  const col     = document.getElementById('results-col');
+  const sidebar = document.getElementById('sidebar');
+  document.querySelector('.main').classList.remove('wide');
+  if (!data.results.length) {
+    col.innerHTML = '<div class="empty"><strong>No news found</strong>Try a different query.</div>';
+    sidebar.innerHTML = '';
+    return;
+  }
+  let html = `<div class="meta">About <span>${data.total}</span> article${data.total !== 1 ? 's' : ''}</div>`;
+  data.results.forEach((item, i) => {
+    const thumb = item.thumbnail_url
+      ? `<img class="news-thumb" src="${item.thumbnail_url}" alt="" loading="lazy" />` : '';
+    html += `<a class="news-card" href="${item.link}" target="_blank" rel="noopener" style="animation-delay:${i*.04}s">
+      <div class="news-card-body">
+        <div class="news-card-meta">
+          <span class="news-source">${item.source}</span>
+          ${item.date ? `<span class="news-date">${item.date}</span>` : ''}
+        </div>
+        <div class="news-title">${item.title}</div>
+        <div class="news-snippet">${item.snippet}</div>
+      </div>
+      ${thumb}
+    </a>`;
+  });
+  col.innerHTML = html;
+
+  const top = data.results[0];
+  sidebar.innerHTML = `<div class="side-card">
+    <div class="side-card-title" style="font-size:.82rem;line-height:1.45">${top.title}</div>
+    <div class="side-card-sub">${top.source}</div>
+    ${top.thumbnail_url ? `<img src="${top.thumbnail_url}" style="width:100%;border-radius:8px;margin:.65rem 0;object-fit:cover;max-height:105px;" />` : ''}
+    <div class="side-divider"></div>
+    <div class="side-row"><span class="side-row-label">Date</span><span class="side-row-val">${top.date || '—'}</span></div>
+    <div class="side-row"><span class="side-row-label">Articles</span><span class="side-row-val">${data.total}</span></div>
+    <div class="side-row"><span class="side-row-label">Source</span><span class="side-row-val"><a href="${top.link}" target="_blank" rel="noopener" style="color:#7ec8f7">Open ↗</a></span></div>
+  </div>`;
+}
+
+function renderResults(data, elapsed) {
+  const col     = document.getElementById('results-col');
+  const sidebar = document.getElementById('sidebar');
+  document.querySelector('.main').classList.remove('wide');
+  const results = data.results || [];
+  const total   = data.total  || 0;
+
+  if (!total) {
+    col.innerHTML = `
+      <div class="empty">
+        <strong>No results found</strong>
+        Try different keywords or check the API server is running on port 8000.
+      </div>`;
+    sidebar.innerHTML = '';
+    return;
+  }
+
+  const top         = results[0];
+  const currentPage = data.page || 1;
+  let html = '';
+
+  // Meta line
+  html += `<div class="meta">About <span>${total}</span> result${total !== 1 ? 's' : ''} &nbsp;(${fmtTime(elapsed)})</div>`;
+
+  // Featured snippet — page 1 only
+  const ab = data.answer_box;
+  if (currentPage === 1) {
+    if (ab && ab.answer) {
+      html += `
+        <div class="snippet">
+          <div class="snippet-label">Featured answer</div>
+          <div class="snippet-text">${markToEm(ab.answer)}</div>
+          <div class="snippet-source">— <a href="${ab.source || top.url}" target="_blank" rel="noopener">${ab.title || top.title}</a></div>
+        </div>`;
+    } else {
+      html += `
+        <div class="snippet">
+          <div class="snippet-label">Top result</div>
+          <div class="snippet-text">${markToEm(top.snippet)}</div>
+          <div class="snippet-source">— <a href="${top.url}" target="_blank" rel="noopener">${top.title}</a></div>
+        </div>`;
+    }
+  }
+
+  // Result cards
+  results.forEach(r => {
+    const domain = getDomain(r.url);
+    const fav    = getFavChar(r.url);
+    html += `
+      <div class="result">
+        <div class="result-url"><div class="result-favicon">${fav}</div>${domain}</div>
+        <a class="result-title" href="${r.url}" target="_blank" rel="noopener">${r.title}</a>
+        <div class="result-desc">${markToEm(r.snippet)}</div>
+      </div>`;
+  });
+
+  // Related searches — use Serper's related_searches if present, else fetch from trie
+  const related = data.related_searches || [];
+  if (related.length) {
+    html += `
+      <div class="related">
+        <div class="related-title">Related searches</div>
+        <div class="related-chips">${
+          related.map(s => `<div class="chip" data-q="${s}">${s}</div>`).join('')
+        }</div>
+      </div>`;
+  } else {
+    html += `
+      <div class="related" id="related">
+        <div class="related-title">Related searches</div>
+        <div class="related-chips" id="related-chips"></div>
+      </div>`;
+  }
+
+  html += renderPagination(currentPage, results.length >= 10);
+
+  col.innerHTML = html;
+
+  // Wire chip clicks
+  col.querySelectorAll('.chip').forEach(el => {
+    el.addEventListener('click', () => goSearch(el.dataset.q));
+  });
+
+  // Sidebar — answer box card if available, otherwise top result card
+  if (ab && ab.answer) {
+    sidebar.innerHTML = `
+      <div class="side-card">
+        <div class="side-card-title">${ab.title || top.title}</div>
+        <div class="side-card-sub">${getDomain(ab.source || top.url)}</div>
+        <div class="side-card-body">${ab.answer.replace(/<[^>]+>/g, '').slice(0, 200)}${ab.answer.length > 200 ? '…' : ''}</div>
+        <div class="side-divider"></div>
+        <div class="side-row"><span class="side-row-label">Source</span><span class="side-row-val"><a href="${ab.source || top.url}" target="_blank" rel="noopener" style="color:#7ec8f7">Open ↗</a></span></div>
+        <div class="side-row"><span class="side-row-label">Engine</span><span class="side-row-val">${rankerLabel(data.ranker)}</span></div>
+        <div class="side-row"><span class="side-row-label">Time</span><span class="side-row-val">${fmtTime(elapsed)}</span></div>
+      </div>`;
+  } else {
+    sidebar.innerHTML = `
+      <div class="side-card">
+        <div class="side-card-title">${top.title}</div>
+        <div class="side-card-sub">${getDomain(top.url)}</div>
+        <div class="side-card-body">${markToEm(top.snippet).replace(/<[^>]+>/g, '').slice(0, 180)}…</div>
+        <div class="side-divider"></div>
+        <div class="side-row"><span class="side-row-label">Engine</span><span class="side-row-val">${rankerLabel(data.ranker)}</span></div>
+        <div class="side-row"><span class="side-row-label">Time</span><span class="side-row-val">${fmtTime(elapsed)}</span></div>
+        <div class="side-row"><span class="side-row-label">Results</span><span class="side-row-val">${total}</span></div>
+        <div class="side-row"><span class="side-row-label">Source</span><span class="side-row-val"><a href="${top.url}" target="_blank" rel="noopener" style="color:#7ec8f7">Open ↗</a></span></div>
+      </div>`;
+  }
+}
+
+function renderChips(suggestions, query) {
+  const chips = document.getElementById('related-chips');
+  if (!chips) return;
+  if (!suggestions.length) {
+    document.getElementById('related').style.display = 'none';
+    return;
+  }
+  chips.innerHTML = suggestions.map(s =>
+    `<div class="chip" data-q="${s}">${s}</div>`
+  ).join('');
+  chips.querySelectorAll('.chip').forEach(el => {
+    el.addEventListener('click', () => goSearch(el.dataset.q));
+  });
+}
+
+// ── Skeleton loader ───────────────────────────────────────────────────────
+function showSkeleton() {
+  const sk = (w1, w2) => `
+    <div style="margin-bottom:1.6rem">
+      <div class="skeleton" style="width:120px;height:10px;border-radius:4px;margin-bottom:.42rem"></div>
+      <div class="skeleton" style="width:${w1};height:17px;border-radius:4px;margin-bottom:.52rem"></div>
+      <div class="skeleton" style="width:100%;height:11px;border-radius:4px;margin-bottom:.28rem"></div>
+      <div class="skeleton" style="width:${w2};height:11px;border-radius:4px"></div>
+    </div>`;
+  document.getElementById('results-col').innerHTML =
+    `<div class="skeleton" style="width:190px;height:12px;border-radius:4px;margin-bottom:1.4rem"></div>
+     <div class="snippet" style="pointer-events:none">
+       <div class="skeleton" style="width:90px;height:9px;border-radius:4px;margin-bottom:.75rem"></div>
+       <div class="skeleton" style="width:100%;height:12px;border-radius:4px;margin-bottom:.38rem"></div>
+       <div class="skeleton" style="width:78%;height:12px;border-radius:4px;margin-bottom:.38rem"></div>
+       <div class="skeleton" style="width:52%;height:12px;border-radius:4px;margin-bottom:.8rem"></div>
+       <div class="skeleton" style="width:140px;height:9px;border-radius:4px"></div>
+     </div>
+     ${sk('68%','86%')}${sk('74%','91%')}${sk('60%','82%')}${sk('71%','77%')}`;
+  document.getElementById('sidebar').innerHTML =
+    `<div class="side-card">
+       <div class="skeleton" style="width:82%;height:15px;border-radius:4px;margin-bottom:.42rem"></div>
+       <div class="skeleton" style="width:46%;height:10px;border-radius:4px;margin-bottom:1rem"></div>
+       <div class="skeleton" style="width:100%;height:88px;border-radius:8px;margin-bottom:.8rem"></div>
+       <div class="skeleton" style="width:100%;height:1px;background:rgba(255,255,255,.07);margin-bottom:.7rem"></div>
+       <div class="skeleton" style="width:62%;height:10px;border-radius:4px;margin-bottom:.55rem"></div>
+       <div class="skeleton" style="width:70%;height:10px;border-radius:4px"></div>
+     </div>`;
+}
+
+// ── Pagination ────────────────────────────────────────────────────────────
+function goPage(n) {
+  const url = new URL(window.location);
+  url.searchParams.set('page', n);
+  window.location.href = url.toString();
+}
+
+function renderPagination(page, hasMore) {
+  let html = '<div class="pagination">';
+  if (page > 1)  html += `<div class="page-btn" onclick="goPage(${page - 1})">&#8249;</div>`;
+  for (let i = 1; i <= 10; i++)
+    html += `<div class="page-btn${i === page ? ' active' : ''}" onclick="goPage(${i})">${i}</div>`;
+  if (hasMore)   html += `<div class="page-btn" onclick="goPage(${page + 1})">&#8250;</div>`;
+  return html + '</div>';
+}
+
+// ── Search history helpers ────────────────────────────────────────────────
+function saveHistory(q) {
+  if (!q) return;
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem('index_history') || '[]'); } catch {}
+  hist = [q, ...hist.filter(h => h !== q)].slice(0, 8);
+  localStorage.setItem('index_history', JSON.stringify(hist));
+}
+
+// ── Search API call ───────────────────────────────────────────────────────
+async function doSearch(query) {
+  const col  = document.getElementById('results-col');
+  showSkeleton();
+  document.querySelector('.main').classList.remove('wide');
+  const page = parseInt(getParam('page')) || 1;
+  const t0   = performance.now();
+
+  try {
+    const res = await fetch(
+      `${API_BASE}/search?q=${encodeURIComponent(query)}&top_k=10&page=${page}`
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const elapsed = Math.round(performance.now() - t0);
+    renderResults(data, elapsed);
+  } catch (err) {
+    col.innerHTML = `
+      <div class="empty">
+        <strong>Could not reach the search API</strong>
+        Make sure the server is running: <code style="color:#4cf0ff">uvicorn api.main:app --port 8000</code>
+        <br><br><small style="opacity:.5">${err.message}</small>
+      </div>`;
+    document.getElementById('sidebar').innerHTML = '';
+  }
+}
+
+// ── Autocomplete in header ────────────────────────────────────────────────
+const searchInput = document.getElementById('search-input');
+const suggestBox  = document.getElementById('suggest-box');
+let suggestItems  = [];
+let hlIndex       = -1;
+let debounceTimer;
+
+function renderSuggestions(items) {
+  suggestItems = items; hlIndex = -1;
+  if (!items.length) { suggestBox.className = 'suggest-box'; return; }
+  suggestBox.innerHTML = items.map((s, i) =>
+    `<div class="suggest-item" data-i="${i}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>${s}
+    </div>`
+  ).join('');
+  suggestBox.className = 'suggest-box open';
+  suggestBox.querySelectorAll('.suggest-item').forEach(el => {
+    el.addEventListener('mousedown', e => {
+      e.preventDefault();
+      searchInput.value = suggestItems[+el.dataset.i];
+      suggestBox.className = 'suggest-box';
+      goSearch(searchInput.value);
+    });
+  });
+}
+
+function hlSuggest(idx) {
+  suggestBox.querySelectorAll('.suggest-item').forEach((el, i) => el.classList.toggle('hl', i === idx));
+}
+
+searchInput.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(async () => {
+    const v = searchInput.value.trim();
+    if (v.length < 2) { suggestBox.className = 'suggest-box'; return; }
+    try {
+      const r = await fetch(`${API_BASE}/suggest?q=${encodeURIComponent(v)}&limit=8`);
+      if (r.ok) renderSuggestions((await r.json()).suggestions || []);
+    } catch {}
+  }, 120);
+});
+
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault(); hlIndex = Math.min(hlIndex + 1, suggestItems.length - 1);
+    hlSuggest(hlIndex); if (hlIndex >= 0) searchInput.value = suggestItems[hlIndex];
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault(); hlIndex = Math.max(hlIndex - 1, -1); hlSuggest(hlIndex);
+  } else if (e.key === 'Escape') {
+    suggestBox.className = 'suggest-box';
+  } else if (e.key === 'Enter') {
+    suggestBox.className = 'suggest-box';
+    goSearch(searchInput.value);
+  }
+});
+
+searchInput.addEventListener('blur', () => setTimeout(() => { suggestBox.className = 'suggest-box'; }, 150));
+
+// ── Keyboard shortcut: / focuses search bar ───────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    searchInput.focus();
+    searchInput.select();
+  }
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────
+const query = getParam('q');
+if (query) {
+  document.title = `${query} — Index`;
+  searchInput.value = query;
+  saveHistory(query);
+  initTabs();
+  dispatchSearch(query, currentTab);
+} else {
+  document.getElementById('results-col').innerHTML =
+    '<div class="empty"><strong>No query</strong>Go back and search something.</div>';
+  document.getElementById('sidebar').innerHTML = '';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Generated index files (rebuild with: python cli.py index)
+data/index/
+
+# NLTK downloaded data
+nltk_data/
+
+# IDE
+.vscode/
+.idea/
+
+# Misc
+*.log

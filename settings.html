@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Index</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; font-family: 'Space Grotesk', sans-serif; color: #fff; min-height: 100vh; }
+    canvas { position: fixed; inset: 0; z-index: 0; }
+
+    .wall {
+      position: fixed; inset: 0; z-index: 1;
+      background: rgba(0, 0, 8, 0.40);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+    }
+
+    /* ── Header ── */
+    .header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(0, 0, 10, 0.55);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      padding: 0 2rem;
+    }
+    .header-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.35rem; font-weight: 700;
+      background: linear-gradient(135deg, #4cf0ff, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      text-decoration: none; white-space: nowrap;
+    }
+    .header-nav { display: flex; gap: 1.8rem; }
+    .header-nav a {
+      font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.3); text-decoration: none; transition: color .2s;
+    }
+    .header-nav a:hover { color: rgba(255,255,255,.65); }
+    .header-nav a.active { color: #4cf0ff; }
+
+    /* ── Main ── */
+    .settings-main {
+      position: relative; z-index: 2;
+      max-width: 680px; margin: 0 auto;
+      padding: 5rem 2rem 6rem;
+    }
+
+    /* Hero */
+    .settings-hero {
+      margin-bottom: 3rem;
+      animation: fadeUp .7s cubic-bezier(.16,1,.3,1) both;
+    }
+    .settings-hero-eyebrow {
+      font-size: .65rem; letter-spacing: .25em; text-transform: uppercase;
+      color: rgba(76,240,255,.55); margin-bottom: 1rem;
+    }
+    .settings-hero-title {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 700;
+      background: linear-gradient(135deg, #4cf0ff, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: .6rem; line-height: 1.1;
+    }
+    .settings-hero-sub {
+      font-size: .88rem; color: rgba(255,255,255,.38); line-height: 1.6;
+    }
+
+    /* Section label */
+    .section-label {
+      font-size: .6rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(255,255,255,.22); margin-bottom: .75rem; padding-left: .1rem;
+    }
+
+    /* Settings group */
+    .settings-group {
+      margin-bottom: 2rem;
+      animation: fadeUp .7s .08s cubic-bezier(.16,1,.3,1) both;
+    }
+    .settings-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px; overflow: hidden;
+    }
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1.5rem; padding: 1rem 1.3rem;
+      transition: background .15s;
+    }
+    .settings-row:hover { background: rgba(255,255,255,.025); }
+    .settings-row + .settings-row { border-top: 1px solid rgba(255,255,255,.06); }
+    .settings-row-left { min-width: 0; }
+    .settings-row-label {
+      font-size: .88rem; font-weight: 500; color: rgba(255,255,255,.78);
+      margin-bottom: .18rem;
+    }
+    .settings-row-sub {
+      font-size: .74rem; color: rgba(255,255,255,.32); line-height: 1.4;
+    }
+    .settings-row-right { flex-shrink: 0; }
+
+    /* Segmented control */
+    .seg {
+      position: relative; display: flex; padding: 2px;
+      border-radius: 8px; background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.09);
+    }
+    .seg-thumb {
+      position: absolute; top: 2px; bottom: 2px;
+      border-radius: 6px;
+      background: rgba(76,240,255,.18);
+      border: 1px solid rgba(76,240,255,.25);
+      transition: left .18s cubic-bezier(.4,0,.2,1), width .18s cubic-bezier(.4,0,.2,1);
+      pointer-events: none;
+    }
+    .seg button {
+      position: relative; z-index: 1;
+      appearance: none; border: 0; background: transparent;
+      font-family: inherit; font-size: .74rem; font-weight: 500;
+      color: rgba(255,255,255,.38); padding: .3rem .7rem;
+      border-radius: 6px; cursor: pointer; white-space: nowrap;
+      transition: color .15s;
+    }
+    .seg button.active { color: #4cf0ff; }
+
+    /* Toggle */
+    .toggle-wrap { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+    .toggle {
+      position: relative; width: 38px; height: 22px; flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.1);
+      transition: background .2s, border-color .2s;
+    }
+    .toggle input:checked ~ .toggle-track {
+      background: rgba(76,240,255,.25); border-color: rgba(76,240,255,.4);
+    }
+    .toggle-thumb {
+      position: absolute; top: 3px; left: 3px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: rgba(255,255,255,.45);
+      transition: transform .2s, background .2s;
+    }
+    .toggle input:checked ~ .toggle-thumb {
+      transform: translateX(16px); background: #4cf0ff;
+    }
+
+    /* Text input */
+    .settings-input {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 8px; padding: .42rem .75rem;
+      font-family: 'Space Mono', monospace; font-size: .75rem;
+      color: #fff; outline: none; width: 220px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .settings-input:focus {
+      border-color: rgba(76,240,255,.4);
+      box-shadow: 0 0 0 3px rgba(76,240,255,.07);
+    }
+
+    /* Action row */
+    .settings-actions {
+      display: flex; gap: .75rem; margin-top: .75rem;
+      animation: fadeUp .7s .16s cubic-bezier(.16,1,.3,1) both;
+    }
+    .btn {
+      appearance: none; border: none; cursor: pointer;
+      font-family: inherit; font-size: .8rem; font-weight: 500;
+      padding: .55rem 1.3rem; border-radius: 9px;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary {
+      background: rgba(76,240,255,.18); color: #4cf0ff;
+      border: 1px solid rgba(76,240,255,.3);
+    }
+    .btn-primary:hover { background: rgba(76,240,255,.25); }
+    .btn-ghost {
+      background: rgba(255,255,255,.05); color: rgba(255,255,255,.45);
+      border: 1px solid rgba(255,255,255,.09);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.09); color: rgba(255,255,255,.65); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(8px);
+      background: rgba(10,10,20,.88); backdrop-filter: blur(16px);
+      border: 1px solid rgba(76,240,255,.25); border-radius: 10px;
+      padding: .6rem 1.2rem; font-size: .8rem; color: #4cf0ff;
+      opacity: 0; transition: opacity .2s, transform .2s;
+      pointer-events: none; z-index: 200; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Footer */
+    .settings-footer {
+      margin-top: 3.5rem; text-align: center;
+      animation: fadeUp .7s .22s cubic-bezier(.16,1,.3,1) both;
+    }
+    .settings-footer-links { display: flex; gap: 2rem; justify-content: center; }
+    .settings-footer-links a {
+      font-size: .63rem; letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(255,255,255,.18); text-decoration: none; transition: color .2s;
+    }
+    .settings-footer-links a:hover { color: rgba(255,255,255,.45); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 600px) {
+      .settings-main { padding: 3rem 1.25rem 4rem; }
+      .settings-input { width: 160px; }
+      .settings-row { flex-direction: column; align-items: flex-start; gap: .7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div class="wall"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">Index</a>
+    <nav class="header-nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="settings.html" class="active">Settings</a>
+    </nav>
+  </div>
+</header>
+
+<main class="settings-main">
+
+  <div class="settings-hero">
+    <div class="settings-hero-eyebrow">Preferences</div>
+    <h1 class="settings-hero-title">Tailored to you.</h1>
+    <p class="settings-hero-sub">Changes are saved to your browser and picked up automatically the next time you search.</p>
+  </div>
+
+  <!-- Search -->
+  <div class="settings-group">
+    <div class="section-label">Search</div>
+    <div class="settings-card">
+
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <div class="settings-row-label">Default engine</div>
+          <div class="settings-row-sub">Used when you open results without a manual override.</div>
+        </div>
+        <div class="settings-row-right">
+          <div class="seg" id="seg-engine">
+            <div class="seg-thumb" id="seg-engine-thumb"></div>
+            <button data-val="serper" onclick="setSeg('engine','serper')">Serper</button>
+            <button data-val="bm25"   onclick="setSeg('engine','bm25')">BM25</button>
+            <button data-val="tfidf"  onclick="setSeg('engine','tfidf')">TF-IDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <div class="settings-row-label">Results per page</div>
+          <div class="settings-row-sub">Maximum number of results returned per query.</div>
+        </div>
+        <div class="settings-row-right">
+          <div class="seg" id="seg-topk">
+            <div class="seg-thumb" id="seg-topk-thumb"></div>
+            <button data-val="5"  onclick="setSeg('topk','5')">5</button>
+            <button data-val="10" onclick="setSeg('topk','10')">10</button>
+            <button data-val="20" onclick="setSeg('topk','20')">20</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <div class="settings-row-label">Phrase search</div>
+          <div class="settings-row-sub">Match words in exact order (local index only).</div>
+        </div>
+        <div class="settings-row-right">
+          <label class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="toggle-phrase" onchange="saveNow()" />
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </label>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Autocomplete -->
+  <div class="settings-group">
+    <div class="section-label">Autocomplete</div>
+    <div class="settings-card">
+
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <div class="settings-row-label">Show suggestions</div>
+          <div class="settings-row-sub">Display a dropdown as you type in the search bar.</div>
+        </div>
+        <div class="settings-row-right">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-suggest" onchange="onSuggestToggle()" />
+            <span class="toggle-track"></span>
+            <span class="toggle-thumb"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row" id="row-suggest-count">
+        <div class="settings-row-left">
+          <div class="settings-row-label">Max suggestions</div>
+          <div class="settings-row-sub">Number of completions shown in the dropdown.</div>
+        </div>
+        <div class="settings-row-right">
+          <div class="seg" id="seg-suggest">
+            <div class="seg-thumb" id="seg-suggest-thumb"></div>
+            <button data-val="5"  onclick="setSeg('suggest','5')">5</button>
+            <button data-val="8"  onclick="setSeg('suggest','8')">8</button>
+            <button data-val="10" onclick="setSeg('suggest','10')">10</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Connection -->
+  <div class="settings-group">
+    <div class="section-label">Connection</div>
+    <div class="settings-card">
+
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <div class="settings-row-label">API server URL</div>
+          <div class="settings-row-sub">The address of the running FastAPI backend.</div>
+        </div>
+        <div class="settings-row-right">
+          <input class="settings-input" id="input-api" type="text" spellcheck="false"
+                 placeholder="http://localhost:8000" onchange="saveNow()" />
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="settings-actions">
+    <button class="btn btn-primary" onclick="saveSettings()">Save settings</button>
+    <button class="btn btn-ghost"   onclick="resetSettings()">Reset to defaults</button>
+  </div>
+
+  <div class="settings-footer">
+    <div class="settings-footer-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="settings.html">Settings</a>
+      <a href="help.html">Help</a>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast">Settings saved</div>
+
+<script>
+const STORAGE_KEY = 'index_settings';
+const DEFAULTS = {
+  engine:  'serper',
+  topk:    '10',
+  phrase:  false,
+  suggest: true,
+  suggestCount: '8',
+  apiUrl:  'http://localhost:8000',
+};
+
+// ── Segmented controls state ──────────────────────────────────────────────
+const segState = { engine: DEFAULTS.engine, topk: DEFAULTS.topk, suggest: DEFAULTS.suggestCount };
+
+function setSeg(key, val) {
+  segState[key] = val;
+  renderSeg(key);
+  saveNow();
+}
+
+function renderSeg(key) {
+  const id   = key === 'suggest' ? 'suggest' : key;
+  const seg   = document.getElementById(`seg-${id}`);
+  const thumb = document.getElementById(`seg-${id}-thumb`);
+  if (!seg || !thumb) return;
+  const btns  = seg.querySelectorAll('button');
+  let activeIdx = 0;
+  btns.forEach((btn, i) => {
+    const isActive = btn.dataset.val === segState[key];
+    btn.classList.toggle('active', isActive);
+    if (isActive) activeIdx = i;
+  });
+  const n = btns.length;
+  thumb.style.left  = `calc(2px + ${activeIdx} * (100% - 4px) / ${n})`;
+  thumb.style.width = `calc((100% - 4px) / ${n})`;
+}
+
+// ── Toggle helpers ────────────────────────────────────────────────────────
+function onSuggestToggle() {
+  const on = document.getElementById('toggle-suggest').checked;
+  document.getElementById('row-suggest-count').style.opacity = on ? '1' : '0.35';
+  document.getElementById('row-suggest-count').style.pointerEvents = on ? '' : 'none';
+  saveNow();
+}
+
+// ── Persist ───────────────────────────────────────────────────────────────
+function readForm() {
+  return {
+    engine:       segState.engine,
+    topk:         segState.topk,
+    phrase:       document.getElementById('toggle-phrase').checked,
+    suggest:      document.getElementById('toggle-suggest').checked,
+    suggestCount: segState.suggest,
+    apiUrl:       document.getElementById('input-api').value.trim() || DEFAULTS.apiUrl,
+  };
+}
+
+function saveNow()       { localStorage.setItem(STORAGE_KEY, JSON.stringify(readForm())); }
+function saveSettings()  { saveNow(); showToast('Settings saved'); }
+
+function resetSettings() {
+  localStorage.removeItem(STORAGE_KEY);
+  applySettings(DEFAULTS);
+  showToast('Reset to defaults');
+}
+
+function applySettings(s) {
+  segState.engine  = s.engine;
+  segState.topk    = s.topk;
+  segState.suggest = s.suggestCount;
+  ['engine','topk','suggest'].forEach(renderSeg);
+
+  document.getElementById('toggle-phrase').checked  = s.phrase;
+  document.getElementById('toggle-suggest').checked = s.suggest;
+  document.getElementById('input-api').value        = s.apiUrl;
+  onSuggestToggle();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+(function init() {
+  let s = DEFAULTS;
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) s = { ...DEFAULTS, ...JSON.parse(raw) }; } catch {}
+  applySettings(s);
+})();
+</script>
+
+<script>
+// ── Canvas star field ─────────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = canvas.width  = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+const mouse = { x: W/2, y: H/2 };
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+let held = false, hx = 0, hy = 0, hp = 0;
+window.addEventListener('mousedown',  e => { held = true;  hx = e.clientX; hy = e.clientY; });
+window.addEventListener('mouseup',    () => { held = false; });
+window.addEventListener('touchstart', e => { held = true;  hx = e.touches[0].clientX; hy = e.touches[0].clientY; }, {passive:true});
+window.addEventListener('touchend',   () => { held = false; });
+
+window.__tweakGravity    = 0.5;
+window.__tweakDensity    = 0.5;
+window.__tweakAtmosphere = 'cold';
+
+const FULL_COUNT = 2200;
+const stars = Array.from({length: FULL_COUNT}, () => {
+  const x = Math.random() * W, y = Math.random() * H;
+  return { hx: x, hy: y, x, y,
+    r: Math.random() < 0.06 ? Math.random() * 1.0 + 1.1 : Math.random() * 0.6 + 0.25,
+    b: Math.random() * 0.3 + 0.7, slot: Math.random() };
+});
+
+const ATMOS = {
+  cold: ['rgb(255,70,70)',  'rgb(70,120,255)', 'rgb(70,220,80)'],
+  warm: ['rgb(255,160,40)', 'rgb(255,80,180)', 'rgb(255,220,80)'],
+  neon: ['rgb(255,0,180)',  'rgb(0,255,220)',  'rgb(180,0,255)'],
+};
+
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 33) return;
+  last = now;
+  hp = held ? Math.min(1, hp + 0.18) : Math.max(0, hp - 0.1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (hp > 0.01) {
+    const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 90);
+    g.addColorStop(0, `rgba(160,180,255,${0.07 * hp})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(hx, hy, 90, 0, Math.PI*2); ctx.fill();
+  }
+  const gravStrength = window.__tweakGravity ?? 0.5;
+  const density      = window.__tweakDensity ?? 0.5;
+  const atmos        = ATMOS[window.__tweakAtmosphere ?? 'cold'];
+  for (let i = 0; i < FULL_COUNT; i++) {
+    const s = stars[i];
+    if (s.slot > (0.15 + density * 0.85)) continue;
+    const maxPull = 2 + gravStrength * 16;
+    const mdx = mouse.x - s.hx, mdy = mouse.y - s.hy;
+    const md  = Math.sqrt(mdx*mdx + mdy*mdy);
+    const t   = md < 300 ? Math.pow(1 - md/300, 2) : 0;
+    const tx  = s.hx + (md > 0.1 ? (mdx/md) * t * maxPull : 0);
+    const ty  = s.hy + (md > 0.1 ? (mdy/md) * t * maxPull : 0);
+    if (hp > 0.01) {
+      const cdx = hx - s.hx, cdy = hy - s.hy;
+      const cd  = Math.sqrt(cdx*cdx + cdy*cdy);
+      const ct  = cd < 260 ? Math.pow(1 - cd/260, 2) * hp : 0;
+      s.x = tx + (cd > 0.1 ? (cdx/cd) * ct * 13 * gravStrength * 2 : 0);
+      s.y = ty + (cd > 0.1 ? (cdy/cd) * ct * 13 * gravStrength * 2 : 0);
+    } else { s.x = tx; s.y = ty; }
+    const r = s.r * (1 + t * 0.55);
+    ctx.globalAlpha = s.b; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI*2); ctx.fill();
+    if (s.r > 0.7) {
+      const fd = r * 0.9; ctx.globalAlpha = s.b * 0.18;
+      ctx.fillStyle = atmos[0]; ctx.beginPath(); ctx.arc(s.x - fd*0.4, s.y,       r*0.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = atmos[1]; ctx.beginPath(); ctx.arc(s.x + fd*0.4, s.y,       r*0.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = atmos[2]; ctx.beginPath(); ctx.arc(s.x,       s.y - fd*0.3, r*0.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+}
+requestAnimationFrame(frame);
+</script>
+
+<div id="tweaks-root"></div>
+<script type="text/babel">
+const __TWEAKS_STYLE = `
+  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    background:rgba(250,249,247,.78);color:#29261b;
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .twk-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 14px;cursor:move;user-select:none}
+  .twk-hd b{font-size:12px;font-weight:600}
+  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+  .twk-x:hover{background:rgba(0,0,0,.06)}
+  .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+  .twk-row{display:flex;flex-direction:column;gap:5px}
+  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;color:rgba(41,38,27,.72)}
+  .twk-lbl>span:first-child{font-weight:500}
+  .twk-sub{font-size:10px;color:rgba(41,38,27,.4);margin-top:-3px}
+  .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(41,38,27,.45);padding:10px 0 0}
+  .twk-sect:first-child{padding-top:0}
+  .twk-slider{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:6px 0;border-radius:999px;background:rgba(0,0,0,.12);outline:none}
+  .twk-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;background:rgba(0,0,0,.06);user-select:none}
+  .twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);transition:left .15s,width .15s}
+  .twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;border-radius:6px;cursor:default;padding:4px 6px}
+`;
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((key, val) => {
+    const edits = typeof key === 'object' ? key : { [key]: val };
+    setValues(prev => ({ ...prev, ...edits }));
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+  }, []);
+  return { tweaks: values, setTweak };
+}
+function TweaksPanel({ children }) {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+  const off = React.useRef({ x: 16, y: 16 });
+  React.useEffect(() => {
+    const onMsg = e => {
+      if (e?.data?.type === '__activate_edit_mode')   setOpen(true);
+      if (e?.data?.type === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+  const dismiss = () => { setOpen(false); window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); };
+  const onDrag = e => {
+    const p = ref.current; if (!p) return;
+    const r = p.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const sr = window.innerWidth - r.right, sb = window.innerHeight - r.bottom;
+    const mv = ev => { off.current = { x: sr-(ev.clientX-sx), y: sb-(ev.clientY-sy) }; p.style.right=off.current.x+'px'; p.style.bottom=off.current.y+'px'; };
+    const up = () => { window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); };
+    window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up);
+  };
+  if (!open) return null;
+  return React.createElement(React.Fragment, null,
+    React.createElement('style', null, __TWEAKS_STYLE),
+    React.createElement('div', { ref, className:'twk-panel', style:{right:off.current.x, bottom:off.current.y} },
+      React.createElement('div', { className:'twk-hd', onMouseDown:onDrag },
+        React.createElement('b', null, 'Tweaks'),
+        React.createElement('button', { className:'twk-x', onMouseDown:e=>e.stopPropagation(), onClick:dismiss }, '✕')
+      ),
+      React.createElement('div', { className:'twk-body' }, children)
+    )
+  );
+}
+function TweakSection({ label, children }) {
+  return React.createElement(React.Fragment, null,
+    React.createElement('div', { className:'twk-sect' }, label), children);
+}
+function TweakSlider({ label, sublabel, value, min=0, max=1, step=0.01, onChange }) {
+  return React.createElement('div', { className:'twk-row' },
+    React.createElement('div', { className:'twk-lbl' }, React.createElement('span', null, label)),
+    sublabel && React.createElement('div', { className:'twk-sub' }, sublabel),
+    React.createElement('input', { type:'range', className:'twk-slider', min, max, step, value, onChange:e=>onChange(Number(e.target.value)) })
+  );
+}
+function TweakRadio({ label, value, options, onChange }) {
+  const opts = options.map(o => typeof o==='object' ? o : {value:o, label:o});
+  const idx = Math.max(0, opts.findIndex(o=>o.value===value));
+  const n = opts.length;
+  return React.createElement('div', { className:'twk-row' },
+    React.createElement('div', { className:'twk-lbl' }, React.createElement('span', null, label)),
+    React.createElement('div', { className:'twk-seg' },
+      React.createElement('div', { className:'twk-seg-thumb', style:{left:`calc(2px + ${idx}*(100% - 4px)/${n})`,width:`calc((100% - 4px)/${n})`} }),
+      ...opts.map(o => React.createElement('button', { key:o.value, type:'button', onClick:()=>onChange(o.value) }, o.label))
+    )
+  );
+}
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"gravity":0.5,"density":0.5,"atmosphere":"cold"}/*EDITMODE-END*/;
+function TweaksApp() {
+  const { tweaks, setTweak } = useTweaks(TWEAK_DEFAULTS);
+  const t = tweaks || TWEAK_DEFAULTS;
+  React.useEffect(() => {
+    window.__tweakGravity    = t.gravity;
+    window.__tweakDensity    = t.density;
+    window.__tweakAtmosphere = t.atmosphere;
+  }, [t.gravity, t.density, t.atmosphere]);
+  return React.createElement(TweaksPanel, null,
+    React.createElement(TweakSection, { label:'Gravity' },
+      React.createElement(TweakSlider, { label:'Pull strength', sublabel:'Weightless → Black hole', value:t.gravity, min:0, max:1, step:0.01, onChange:v=>setTweak('gravity',v) })
+    ),
+    React.createElement(TweakSection, { label:'Star Field' },
+      React.createElement(TweakSlider, { label:'Density', sublabel:'Deep void → Dense nebula', value:t.density, min:0.1, max:1, step:0.01, onChange:v=>setTweak('density',v) })
+    ),
+    React.createElement(TweakSection, { label:'Atmosphere' },
+      React.createElement(TweakRadio, { label:'Colour tone', value:t.atmosphere, options:['cold','warm','neon'], onChange:v=>setTweak('atmosphere',v) })
+    )
+  );
+}
+ReactDOM.createRoot(document.getElementById('tweaks-root')).render(React.createElement(TweaksApp));
+</script>
+</body>
+</html>

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Help — Index</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; font-family: 'Space Grotesk', sans-serif; color: #fff; min-height: 100vh; }
+    canvas { position: fixed; inset: 0; z-index: 0; }
+
+    .wall {
+      position: fixed; inset: 0; z-index: 1;
+      background: rgba(0, 0, 8, 0.40);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+    }
+
+    /* ── Header ── */
+    .header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(0, 0, 10, 0.55);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      padding: 0 2rem;
+    }
+    .header-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.35rem; font-weight: 700;
+      background: linear-gradient(135deg, #4cf0ff, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      text-decoration: none; white-space: nowrap;
+    }
+    .header-nav { display: flex; gap: 1.8rem; }
+    .header-nav a {
+      font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.3); text-decoration: none; transition: color .2s;
+    }
+    .header-nav a:hover { color: rgba(255,255,255,.65); }
+    .header-nav a.active { color: #4cf0ff; }
+
+    /* ── Main ── */
+    .help-main {
+      position: relative; z-index: 2;
+      max-width: 900px; margin: 0 auto;
+      padding: 5rem 2rem 6rem;
+    }
+
+    /* Hero */
+    .help-hero {
+      margin-bottom: 3.5rem;
+      animation: fadeUp .7s cubic-bezier(.16,1,.3,1) both;
+    }
+    .help-hero-eyebrow {
+      font-size: .65rem; letter-spacing: .25em; text-transform: uppercase;
+      color: rgba(76,240,255,.55); margin-bottom: 1rem;
+    }
+    .help-hero-title {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 700;
+      background: linear-gradient(135deg, #4cf0ff, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: .65rem; line-height: 1.1;
+    }
+    .help-hero-sub {
+      font-size: .9rem; color: rgba(255,255,255,.38); line-height: 1.6;
+    }
+
+    /* Section label */
+    .section-label {
+      font-size: .6rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(255,255,255,.22); margin-bottom: .75rem;
+    }
+
+    /* Two-column intro grid */
+    .help-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-bottom: 2.5rem;
+      animation: fadeUp .7s .08s cubic-bezier(.16,1,.3,1) both;
+    }
+    .help-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px; padding: 1.3rem 1.4rem;
+      transition: border-color .2s, background .2s;
+    }
+    .help-card:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.13); }
+    .help-card-icon {
+      width: 32px; height: 32px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: .9rem;
+    }
+    .help-card-icon.cyan   { background: rgba(76,240,255,.12);  color: #4cf0ff; }
+    .help-card-icon.violet { background: rgba(167,139,250,.12); color: #a78bfa; }
+    .help-card-title {
+      font-size: .9rem; font-weight: 600; color: rgba(255,255,255,.82);
+      margin-bottom: .5rem;
+    }
+    .help-card ul { list-style: none; }
+    .help-card ul li {
+      font-size: .81rem; color: rgba(255,255,255,.42);
+      line-height: 1.65; padding: .18rem 0;
+      display: flex; align-items: baseline; gap: .5rem;
+    }
+    .help-card ul li::before {
+      content: '·'; color: rgba(76,240,255,.5); flex-shrink: 0;
+    }
+    .help-card ul li strong { color: rgba(255,255,255,.65); font-weight: 500; }
+
+    /* Full-width sections */
+    .help-section {
+      margin-bottom: 2.5rem;
+      animation: fadeUp .7s .14s cubic-bezier(.16,1,.3,1) both;
+    }
+    .help-table-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 1px solid rgba(255,255,255,.08); }
+    thead th {
+      padding: .75rem 1.3rem; text-align: left;
+      font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.3); font-weight: 500;
+    }
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,.05); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,.025); }
+    tbody td { padding: .72rem 1.3rem; font-size: .82rem; vertical-align: top; }
+    td.key-cell {
+      font-family: 'Space Mono', monospace; font-size: .72rem;
+      color: rgba(255,255,255,.7); white-space: nowrap;
+    }
+    td.method {
+      font-family: 'Space Mono', monospace; font-size: .7rem;
+      color: #4cf0ff; white-space: nowrap;
+    }
+    td.path-cell {
+      font-family: 'Space Mono', monospace; font-size: .72rem;
+      color: rgba(255,255,255,.65);
+    }
+    td.desc-cell { color: rgba(255,255,255,.42); }
+    td.param-cell {
+      font-family: 'Space Mono', monospace; font-size: .68rem;
+      color: rgba(167,139,250,.8);
+    }
+    .kbd {
+      display: inline-block;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+      border-radius: 5px; padding: .1rem .42rem;
+      font-family: 'Space Mono', monospace; font-size: .68rem;
+      color: rgba(255,255,255,.7); line-height: 1.6;
+    }
+
+    /* FAQ accordion */
+    .faq-section {
+      margin-bottom: 2.5rem;
+      animation: fadeUp .7s .2s cubic-bezier(.16,1,.3,1) both;
+    }
+    .faq-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px; overflow: hidden;
+    }
+    .faq-item { border-bottom: 1px solid rgba(255,255,255,.06); }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 1rem 1.3rem; background: transparent; border: none;
+      font-family: inherit; font-size: .88rem; font-weight: 500;
+      color: rgba(255,255,255,.75); cursor: pointer; text-align: left;
+      transition: background .15s;
+    }
+    .faq-q:hover { background: rgba(255,255,255,.03); }
+    .faq-arrow { color: rgba(255,255,255,.25); flex-shrink: 0; transition: transform .25s, color .2s; }
+    .faq-item.open .faq-arrow { transform: rotate(90deg); color: rgba(255,255,255,.5); }
+    .faq-item.open .faq-q { border-bottom: 1px solid rgba(255,255,255,.06); }
+    .faq-a {
+      display: none; padding: .9rem 1.3rem 1.1rem;
+      font-size: .82rem; color: rgba(255,255,255,.42); line-height: 1.7;
+    }
+    .faq-item.open .faq-a { display: block; }
+    .faq-a a { color: #7ec8f7; text-decoration: none; }
+    .faq-a a:hover { color: #a5d8ff; }
+    .faq-a code {
+      font-family: 'Space Mono', monospace; font-size: .75rem;
+      color: #a78bfa; background: rgba(167,139,250,.08);
+      padding: .08rem .35rem; border-radius: 4px;
+    }
+
+    /* Contact */
+    .contact-section {
+      margin-bottom: 2.5rem;
+      animation: fadeUp .7s .26s cubic-bezier(.16,1,.3,1) both;
+    }
+    .contact-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px; padding: 1.5rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .contact-card:hover { border-color: rgba(255,255,255,.13); }
+    .contact-left {}
+    .contact-label {
+      font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+      color: rgba(255,255,255,.28); margin-bottom: .5rem;
+    }
+    .contact-title {
+      font-size: 1rem; font-weight: 600; color: rgba(255,255,255,.82);
+      margin-bottom: .4rem;
+    }
+    .contact-sub {
+      font-size: .8rem; color: rgba(255,255,255,.38); line-height: 1.55;
+    }
+    .contact-links { display: flex; flex-direction: column; gap: .6rem; align-items: flex-end; }
+    .contact-link {
+      display: flex; align-items: center; gap: .55rem;
+      font-size: .82rem; color: #7ec8f7; text-decoration: none;
+      padding: .45rem .9rem; border-radius: 9px;
+      border: 1px solid rgba(76,240,255,.18);
+      background: rgba(76,240,255,.06);
+      transition: background .15s, border-color .15s, color .15s;
+      white-space: nowrap;
+    }
+    .contact-link:hover { background: rgba(76,240,255,.12); border-color: rgba(76,240,255,.3); color: #a5d8ff; }
+
+    /* Footer */
+    .help-footer {
+      margin-top: 3rem; text-align: center;
+      animation: fadeUp .7s .3s cubic-bezier(.16,1,.3,1) both;
+    }
+    .help-footer-links { display: flex; gap: 2rem; justify-content: center; }
+    .help-footer-links a {
+      font-size: .63rem; letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(255,255,255,.18); text-decoration: none; transition: color .2s;
+    }
+    .help-footer-links a:hover { color: rgba(255,255,255,.45); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 650px) {
+      .help-grid { grid-template-columns: 1fr; }
+      .help-main { padding: 3rem 1.25rem 4rem; }
+      .contact-card { flex-direction: column; align-items: flex-start; }
+      .contact-links { align-items: flex-start; }
+      thead th:last-child, tbody td:last-child { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div class="wall"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">Index</a>
+    <nav class="header-nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="help.html" class="active">Help</a>
+    </nav>
+  </div>
+</header>
+
+<main class="help-main">
+
+  <div class="help-hero">
+    <div class="help-hero-eyebrow">Help &amp; documentation</div>
+    <h1 class="help-hero-title">Need a hand?</h1>
+    <p class="help-hero-sub">Everything you need to know about using Index, from basic searches to the full REST API.</p>
+  </div>
+
+  <!-- Getting started + tips -->
+  <div class="section-label">Getting started</div>
+  <div class="help-grid">
+    <div class="help-card">
+      <div class="help-card-icon cyan">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <div class="help-card-title">Searching</div>
+      <ul>
+        <li>Type any query on the <a href="index.html" style="color:#7ec8f7">home page</a> and press <strong>Enter</strong>.</li>
+        <li>Results come from Google via Serper in real time when the API key is set.</li>
+        <li>If Serper is unavailable, the local BM25 index kicks in automatically — no action needed.</li>
+        <li>Click any result title to open the page in a new tab.</li>
+        <li>Use the <strong>Related searches</strong> chips at the bottom to explore nearby topics.</li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <div class="help-card-icon violet">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="help-card-title">Search tips</div>
+      <ul>
+        <li>Keep queries short and descriptive — <strong>3–5 words</strong> usually gives the best results.</li>
+        <li>For the local index, multi-word queries are ranked by how many terms match.</li>
+        <li>Enable <strong>phrase search</strong> in <a href="settings.html" style="color:#7ec8f7">Settings</a> to require exact word order (local index only).</li>
+        <li>The autocomplete dropdown suggests terms from the indexed corpus as you type.</li>
+        <li>Press <strong>↓ / ↑</strong> to navigate suggestions without a mouse.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Keyboard shortcuts -->
+  <div class="help-section">
+    <div class="section-label">Keyboard shortcuts</div>
+    <div class="help-table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Where</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="key-cell"><span class="kbd">Enter</span></td>
+            <td class="desc-cell">Search bar</td>
+            <td class="desc-cell">Submit the current query</td>
+          </tr>
+          <tr>
+            <td class="key-cell"><span class="kbd">↓</span> <span class="kbd">↑</span></td>
+            <td class="desc-cell">Autocomplete dropdown</td>
+            <td class="desc-cell">Move through suggestions; fills the input</td>
+          </tr>
+          <tr>
+            <td class="key-cell"><span class="kbd">Esc</span></td>
+            <td class="desc-cell">Autocomplete dropdown</td>
+            <td class="desc-cell">Close the suggestion list</td>
+          </tr>
+          <tr>
+            <td class="key-cell"><span class="kbd">Tab</span></td>
+            <td class="desc-cell">Any page</td>
+            <td class="desc-cell">Move focus between interactive elements</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- API reference -->
+  <div class="help-section">
+    <div class="section-label">API quick reference &nbsp;<span style="font-size:.62rem;color:rgba(255,255,255,.22);letter-spacing:0;text-transform:none">base: http://localhost:8000</span></div>
+    <div class="help-table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Path</th>
+            <th>Description</th>
+            <th>Key params</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="method">GET</td>
+            <td class="path-cell">/search</td>
+            <td class="desc-cell">Run a search query. Uses Serper by default, falls back to BM25.</td>
+            <td class="param-cell">q, top_k, ranker, phrase</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td class="path-cell">/suggest</td>
+            <td class="desc-cell">Return autocomplete suggestions for a prefix from the trie.</td>
+            <td class="param-cell">q, limit</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td class="path-cell">/stats</td>
+            <td class="desc-cell">Return total docs, unique terms, and average document length.</td>
+            <td class="param-cell">—</td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td class="path-cell">/health</td>
+            <td class="desc-cell">Check server status and whether the Serper key is loaded.</td>
+            <td class="param-cell">—</td>
+          </tr>
+          <tr>
+            <td class="method" style="color:#a78bfa">POST</td>
+            <td class="path-cell">/index/corpus</td>
+            <td class="desc-cell">Re-index documents from a JSON corpus file on disk.</td>
+            <td class="param-cell">corpus_path</td>
+          </tr>
+          <tr>
+            <td class="method" style="color:#a78bfa">POST</td>
+            <td class="path-cell">/index/crawl</td>
+            <td class="desc-cell">Crawl seed URLs and add pages to the local index.</td>
+            <td class="param-cell">seed_urls, max_pages, max_depth, delay</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq-section">
+    <div class="section-label">Frequently asked questions</div>
+    <div class="faq-card">
+
+      <div class="faq-item open" id="faq-0">
+        <button class="faq-q" onclick="toggleFaq('faq-0')">
+          Why does it say "Could not reach the search API"?
+          <svg class="faq-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="faq-a">
+          The FastAPI backend is not running. Start it from the project root with:<br><br>
+          <code>uvicorn api.main:app --port 8000</code><br><br>
+          Make sure you are inside the <code>search-engine/</code> directory and that dependencies are installed (<code>pip install -r requirements.txt</code>).
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq-1">
+        <button class="faq-q" onclick="toggleFaq('faq-1')">
+          Results look different from Google — why?
+          <svg class="faq-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="faq-a">
+          Index retrieves real Google results via the Serper.dev API, so rankings and snippets should closely match google.com. Minor differences can appear because Serper uses a server-side request rather than your personal session (no personalisation, location, or search history weighting).
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq-2">
+        <button class="faq-q" onclick="toggleFaq('faq-2')">
+          The search fell back to BM25 — how do I restore Serper?
+          <svg class="faq-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="faq-a">
+          Serper's free tier provides 2,500 queries per month. When the quota is exhausted (HTTP 429), the engine automatically falls back to the local BM25 index until the quota resets at the start of the next billing period. You can check your usage at <a href="https://serper.dev" target="_blank" rel="noopener">serper.dev</a>.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq-3">
+        <button class="faq-q" onclick="toggleFaq('faq-3')">
+          How do I add my own documents to the local index?
+          <svg class="faq-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="faq-a">
+          Two options:<br><br>
+          <strong>Corpus file</strong> — create a JSON array of objects with <code>id</code>, <code>title</code>, <code>url</code>, and <code>text</code> fields, then call <code>POST /index/corpus</code> with the file path.<br><br>
+          <strong>Web crawler</strong> — call <code>POST /index/crawl</code> with a list of seed URLs. The crawler follows links up to <code>max_depth</code> levels and indexes every page it finds, respecting <code>robots.txt</code>.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq-4">
+        <button class="faq-q" onclick="toggleFaq('faq-4')">
+          What is phrase search and how do I use it?
+          <svg class="faq-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="faq-a">
+          When phrase search is enabled (via <a href="settings.html">Settings</a> or by passing <code>phrase=true</code> to the API), the local index only returns documents where the query words appear <em>consecutively and in order</em>. This is only supported by the local BM25/TF-IDF ranker, not Serper results.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <div class="contact-section">
+    <div class="section-label">Contact &amp; support</div>
+    <div class="contact-card">
+      <div class="contact-left">
+        <div class="contact-label">Get in touch</div>
+        <div class="contact-title">Have a question or found a bug?</div>
+        <div class="contact-sub">Reach out directly by email or open an issue on GitHub.</div>
+      </div>
+      <div class="contact-links">
+        <a class="contact-link" href="mailto:harshith743reddy@gmail.com">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          harshith743reddy@gmail.com
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="help-footer">
+    <div class="help-footer-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="settings.html">Settings</a>
+      <a href="help.html">Help</a>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function toggleFaq(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── Canvas star field ─────────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = canvas.width  = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+const mouse = { x: W/2, y: H/2 };
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+let held = false, hx = 0, hy = 0, hp = 0;
+window.addEventListener('mousedown',  e => { held = true;  hx = e.clientX; hy = e.clientY; });
+window.addEventListener('mouseup',    () => { held = false; });
+window.addEventListener('touchstart', e => { held = true;  hx = e.touches[0].clientX; hy = e.touches[0].clientY; }, {passive:true});
+window.addEventListener('touchend',   () => { held = false; });
+
+window.__tweakGravity    = 0.5;
+window.__tweakDensity    = 0.5;
+window.__tweakAtmosphere = 'cold';
+
+const FULL_COUNT = 2200;
+const stars = Array.from({length: FULL_COUNT}, () => {
+  const x = Math.random() * W, y = Math.random() * H;
+  return { hx: x, hy: y, x, y,
+    r: Math.random() < 0.06 ? Math.random() * 1.0 + 1.1 : Math.random() * 0.6 + 0.25,
+    b: Math.random() * 0.3 + 0.7, slot: Math.random() };
+});
+
+const ATMOS = {
+  cold: ['rgb(255,70,70)',  'rgb(70,120,255)', 'rgb(70,220,80)'],
+  warm: ['rgb(255,160,40)', 'rgb(255,80,180)', 'rgb(255,220,80)'],
+  neon: ['rgb(255,0,180)',  'rgb(0,255,220)',  'rgb(180,0,255)'],
+};
+
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 33) return;
+  last = now;
+  hp = held ? Math.min(1, hp + 0.18) : Math.max(0, hp - 0.1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (hp > 0.01) {
+    const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 90);
+    g.addColorStop(0, `rgba(160,180,255,${0.07 * hp})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(hx, hy, 90, 0, Math.PI*2); ctx.fill();
+  }
+  const gravStrength = window.__tweakGravity ?? 0.5;
+  const density      = window.__tweakDensity ?? 0.5;
+  const atmos        = ATMOS[window.__tweakAtmosphere ?? 'cold'];
+  for (let i = 0; i < FULL_COUNT; i++) {
+    const s = stars[i];
+    if (s.slot > (0.15 + density * 0.85)) continue;
+    const maxPull = 2 + gravStrength * 16;
+    const mdx = mouse.x - s.hx, mdy = mouse.y - s.hy;
+    const md  = Math.sqrt(mdx*mdx + mdy*mdy);
+    const t   = md < 300 ? Math.pow(1 - md/300, 2) : 0;
+    const tx  = s.hx + (md > 0.1 ? (mdx/md) * t * maxPull : 0);
+    const ty  = s.hy + (md > 0.1 ? (mdy/md) * t * maxPull : 0);
+    if (hp > 0.01) {
+      const cdx = hx - s.hx, cdy = hy - s.hy;
+      const cd  = Math.sqrt(cdx*cdx + cdy*cdy);
+      const ct  = cd < 260 ? Math.pow(1 - cd/260, 2) * hp : 0;
+      s.x = tx + (cd > 0.1 ? (cdx/cd) * ct * 13 * gravStrength * 2 : 0);
+      s.y = ty + (cd > 0.1 ? (cdy/cd) * ct * 13 * gravStrength * 2 : 0);
+    } else { s.x = tx; s.y = ty; }
+    const r = s.r * (1 + t * 0.55);
+    ctx.globalAlpha = s.b; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI*2); ctx.fill();
+    if (s.r > 0.7) {
+      const fd = r * 0.9; ctx.globalAlpha = s.b * 0.18;
+      ctx.fillStyle = atmos[0]; ctx.beginPath(); ctx.arc(s.x - fd*0.4, s.y,       r*0.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = atmos[1]; ctx.beginPath(); ctx.arc(s.x + fd*0.4, s.y,       r*0.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = atmos[2]; ctx.beginPath(); ctx.arc(s.x,       s.y - fd*0.3, r*0.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+}
+requestAnimationFrame(frame);
+</script>
+
+<div id="tweaks-root"></div>
+<script type="text/babel">
+const __TWEAKS_STYLE = `
+  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    background:rgba(250,249,247,.78);color:#29261b;
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .twk-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 14px;cursor:move;user-select:none}
+  .twk-hd b{font-size:12px;font-weight:600}
+  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+  .twk-x:hover{background:rgba(0,0,0,.06)}
+  .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+  .twk-row{display:flex;flex-direction:column;gap:5px}
+  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;color:rgba(41,38,27,.72)}
+  .twk-lbl>span:first-child{font-weight:500}
+  .twk-sub{font-size:10px;color:rgba(41,38,27,.4);margin-top:-3px}
+  .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(41,38,27,.45);padding:10px 0 0}
+  .twk-sect:first-child{padding-top:0}
+  .twk-slider{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:6px 0;border-radius:999px;background:rgba(0,0,0,.12);outline:none}
+  .twk-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;background:rgba(0,0,0,.06);user-select:none}
+  .twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);transition:left .15s,width .15s}
+  .twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;border-radius:6px;cursor:default;padding:4px 6px}
+`;
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((key, val) => {
+    const edits = typeof key === 'object' ? key : { [key]: val };
+    setValues(prev => ({ ...prev, ...edits }));
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+  }, []);
+  return { tweaks: values, setTweak };
+}
+function TweaksPanel({ children }) {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+  const off = React.useRef({ x: 16, y: 16 });
+  React.useEffect(() => {
+    const onMsg = e => {
+      if (e?.data?.type === '__activate_edit_mode')   setOpen(true);
+      if (e?.data?.type === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+  const dismiss = () => { setOpen(false); window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); };
+  const onDrag = e => {
+    const p = ref.current; if (!p) return;
+    const r = p.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const sr = window.innerWidth - r.right, sb = window.innerHeight - r.bottom;
+    const mv = ev => { off.current = { x: sr-(ev.clientX-sx), y: sb-(ev.clientY-sy) }; p.style.right=off.current.x+'px'; p.style.bottom=off.current.y+'px'; };
+    const up = () => { window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); };
+    window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up);
+  };
+  if (!open) return null;
+  return React.createElement(React.Fragment, null,
+    React.createElement('style', null, __TWEAKS_STYLE),
+    React.createElement('div', { ref, className:'twk-panel', style:{right:off.current.x, bottom:off.current.y} },
+      React.createElement('div', { className:'twk-hd', onMouseDown:onDrag },
+        React.createElement('b', null, 'Tweaks'),
+        React.createElement('button', { className:'twk-x', onMouseDown:e=>e.stopPropagation(), onClick:dismiss }, '✕')
+      ),
+      React.createElement('div', { className:'twk-body' }, children)
+    )
+  );
+}
+function TweakSection({ label, children }) {
+  return React.createElement(React.Fragment, null,
+    React.createElement('div', { className:'twk-sect' }, label), children);
+}
+function TweakSlider({ label, sublabel, value, min=0, max=1, step=0.01, onChange }) {
+  return React.createElement('div', { className:'twk-row' },
+    React.createElement('div', { className:'twk-lbl' }, React.createElement('span', null, label)),
+    sublabel && React.createElement('div', { className:'twk-sub' }, sublabel),
+    React.createElement('input', { type:'range', className:'twk-slider', min, max, step, value, onChange:e=>onChange(Number(e.target.value)) })
+  );
+}
+function TweakRadio({ label, value, options, onChange }) {
+  const opts = options.map(o => typeof o==='object' ? o : {value:o, label:o});
+  const idx = Math.max(0, opts.findIndex(o=>o.value===value));
+  const n = opts.length;
+  return React.createElement('div', { className:'twk-row' },
+    React.createElement('div', { className:'twk-lbl' }, React.createElement('span', null, label)),
+    React.createElement('div', { className:'twk-seg' },
+      React.createElement('div', { className:'twk-seg-thumb', style:{left:`calc(2px + ${idx}*(100% - 4px)/${n})`,width:`calc((100% - 4px)/${n})`} }),
+      ...opts.map(o => React.createElement('button', { key:o.value, type:'button', onClick:()=>onChange(o.value) }, o.label))
+    )
+  );
+}
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"gravity":0.5,"density":0.5,"atmosphere":"cold"}/*EDITMODE-END*/;
+function TweaksApp() {
+  const { tweaks, setTweak } = useTweaks(TWEAK_DEFAULTS);
+  const t = tweaks || TWEAK_DEFAULTS;
+  React.useEffect(() => {
+    window.__tweakGravity    = t.gravity;
+    window.__tweakDensity    = t.density;
+    window.__tweakAtmosphere = t.atmosphere;
+  }, [t.gravity, t.density, t.atmosphere]);
+  return React.createElement(TweaksPanel, null,
+    React.createElement(TweakSection, { label:'Gravity' },
+      React.createElement(TweakSlider, { label:'Pull strength', sublabel:'Weightless → Black hole', value:t.gravity, min:0, max:1, step:0.01, onChange:v=>setTweak('gravity',v) })
+    ),
+    React.createElement(TweakSection, { label:'Star Field' },
+      React.createElement(TweakSlider, { label:'Density', sublabel:'Deep void → Dense nebula', value:t.density, min:0.1, max:1, step:0.01, onChange:v=>setTweak('density',v) })
+    ),
+    React.createElement(TweakSection, { label:'Atmosphere' },
+      React.createElement(TweakRadio, { label:'Colour tone', value:t.atmosphere, options:['cold','warm','neon'], onChange:v=>setTweak('atmosphere',v) })
+    )
+  );
+}
+ReactDOM.createRoot(document.getElementById('tweaks-root')).render(React.createElement(TweaksApp));
+</script>
+</body>
+</html>
